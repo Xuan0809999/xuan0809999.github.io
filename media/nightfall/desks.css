@@ -1,9 +1,19 @@
 /* Keep each instrument's native colours inside its light work surface. */
-body.studio-lab,body.lake-atlas,body.studio-course{background:#11181d;color:#ecece5}
-body .studio-head,body.lake-atlas .bar{background:#10171b;border:0;border-bottom:1px solid #39434b}
+body.studio-lab,body.lake-atlas,body.studio-course{
+  background:radial-gradient(1000px 520px at 84% -8%,rgba(232,173,125,.08),transparent 62%),#11181d;color:#ecece5
+}
+body .studio-head,body.lake-atlas .bar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(16,22,27,.82);backdrop-filter:blur(14px) saturate(135%);-webkit-backdrop-filter:blur(14px) saturate(135%);
+  border:0;border-bottom:1px solid rgba(255,255,255,.08)
+}
 .studio-brand .seal,.lake-atlas .bar i{display:none}.studio-brand strong,.studio-course .studio-brand strong,.lake-atlas .bar .brand{font:italic 600 21px/1.1 Georgia,serif;letter-spacing:-.04em;color:#f3eee4}
-.studio-brand .brand-tail{border-color:#54616b;color:#cbd1d0}.studio-bar .back,.studio-bar nav a,.lake-atlas .bar a{color:#d8ddda}.studio-bar a,.lake-atlas .bar a{min-height:44px;display:inline-flex;align-items:center}
-.studio-lab .intro,.lake-atlas .intro{background:#1c262d;color:#edf1e9;border:1px solid #3b454d;border-radius:8px;overflow:hidden}.studio-lab .intro{grid-template-columns:minmax(0,1fr) minmax(145px,30%);margin:24px 0 16px}.lab-intro-copy{border:0;padding:clamp(18px,3vw,38px)}
+.studio-brand .brand-tail{border-color:#54616b;color:#cbd1d0}.studio-bar .back,.studio-bar nav a,.lake-atlas .bar a{color:#d8ddda;transition:color .2s}.studio-bar .back:hover,.studio-bar nav a:hover,.lake-atlas .bar nav a:hover{color:#e8ad7d}.studio-bar a,.lake-atlas .bar a{min-height:44px;display:inline-flex;align-items:center}
+.studio-lab .intro,.lake-atlas .intro{
+  background:linear-gradient(180deg,rgba(30,41,49,.92),rgba(22,31,37,.96));color:#edf1e9;
+  border:1px solid rgba(255,255,255,.09);border-radius:14px;
+  box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden
+}.studio-lab .intro{grid-template-columns:minmax(0,1fr) minmax(145px,30%);margin:24px 0 16px}.lab-intro-copy{border:0;padding:clamp(18px,3vw,38px)}
 .studio-lab .intro h1,.lake-atlas .intro h1,.studio-course .hero h1{color:#f2eee4;font-size:clamp(30px,3.4vw,49px);letter-spacing:-.03em}.studio-lab .intro p,.lake-atlas .intro p,.studio-course .lead{color:#c5cdce}
 .studio-lab .lab-print{border:0}.lab-print img{object-position:center 47%}.studio-lab .scene,.studio-lab .tools{background:#f1f0e9;border:1px solid #c1c9bf;border-radius:7px;color:#27372e}
 .studio-lab .tools{border-top:3px solid var(--project-ink)}.studio-lab .bottom a{color:#eab78c}
@@ -13,4 +23,4 @@ body .studio-head,body.lake-atlas .bar{background:#10171b;border:0;border-bottom
 .lake-atlas .panel,.lake-atlas .metric,.lake-atlas .visual,.lake-atlas .boxnote{border-radius:7px}.lake-atlas footer a,.studio-course footer a{color:#ebba90}
 .studio-course .atlas img{object-fit:cover;border:0;border-radius:6px}.studio-course .atlas figcaption,.studio-course .section-heading p{color:#bfc9ca}.studio-course .notes details{color:#eeeae0;background:#1c262c;border-color:#3a454a}.studio-course .notes details p,.studio-course .notes .question,.studio-course .section-heading h2{color:#e5e9e4}.studio-course .category,.studio-course .notes a,.studio-course .intro>a:not(.button){color:#e9b88e}.studio-course .sheet{max-width:1190px}
 .studio-lab a:focus-visible,.lake-atlas a:focus-visible,.studio-course a:focus-visible{outline:3px solid #e2ac7c;outline-offset:3px}
-@media(max-width:680px){.studio-lab .intro{grid-template-columns:minmax(0,1fr) 27%;margin:14px 0}.lab-intro-copy{padding:13px}.studio-lab .intro h1,.lake-atlas .intro h1{font-size:clamp(24px,5vw,33px)}.lake-atlas .intro{grid-template-columns:minmax(0,1fr) 28%;margin-top:14px}.lake-atlas .intro aside{min-height:125px;padding:0}.lake-atlas .intro aside :is(b,small){display:none}.lake-atlas .intro aside:after{display:none}.lake-atlas .intro>div{padding:15px}}
+@media(max-width:680px){.studio-lab .intro{grid-template-columns:minmax(0,1fr) 27%;margin:14px 0}.lab-intro-copy{padding:13px}.studio-lab .intro h1,.lake-atlas .intro h1{font-size:clamp(24px,5vw,33px)}.lake-atlas .intro{grid-template-columns:1fr;margin-top:14px}.lake-atlas .intro aside{min-height:118px;padding:12px 15px}.lake-atlas .intro>div{padding:16px 15px}}

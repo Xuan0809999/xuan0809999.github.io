@@ -20,4 +20,4 @@ html:lang(zh) body :is(.overline,.work-copy small,.flight-copy small,.course-car
  font-family:ui-monospace,Consolas,"Lake Sans",monospace!important
 }
 html:lang(zh) .front-text h1{text-shadow:0 2px 16px #10182033}
-@media(max-width:500px){.scene .station{max-width:calc(100% - 147px)}.scene .radar{max-width:128px}}
+@media(max-width:500px){.scene .station{max-width:calc(100% - 158px)}.scene .radar{max-width:142px}}

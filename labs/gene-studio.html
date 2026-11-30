@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10161b">
+<meta name="description" content="GeneExpression Studio：基因表达矩阵下游分析与交互式可视化平台（QC、差异表达火山图、PCA、聚类热图与防泄露交叉验证 ROC-AUC）。">
+<title>GeneExpression Studio · Mingxuan 作品集</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../media/nightfall/desks.css">
+<link rel="stylesheet" href="../media/nightfall/type.css">
+<style>
+  *{box-sizing:border-box}
+  body.lake-atlas{
+    --night:#10161b;--raised:#1a2229;--deep:#131a20;--rule:#39424a;
+    --ivory:#f4f0e6;--silver:#bdc7c9;--copper:#e8ad7d;--mint:#7cc7ab;
+    --up:#f43f5e;--down:#60a5fa;--muted:#64748b;
+    margin:0;
+    background:
+      radial-gradient(1100px 560px at 84% -6%,rgba(232,173,125,.08),transparent 62%),
+      radial-gradient(850px 480px at 8% 45%,rgba(124,199,171,.05),transparent 64%),
+      var(--night);
+    color:var(--ivory);
+    font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .wrap{width:min(1200px,calc(100% - clamp(28px,6vw,96px)));margin:auto}
+  .skip{position:absolute;left:12px;top:6px;transform:translateY(-200%);padding:8px 14px;background:#ffddad;color:#10161b;text-decoration:none;border-radius:4px;z-index:20}
+  .skip:focus{transform:none}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+  .bar nav{display:flex;gap:22px;font-size:14px}
+  .bar a{text-decoration:none}
+  .bar nav a:hover{color:var(--copper)}
+  .lake-atlas #main{color:var(--ivory);padding-bottom:48px}
+  .intro .lead{max-width:44em;margin-top:10px;font-size:15px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .badge{padding:4px 11px;border-radius:4px;background:#11181d;border:1px solid #35414b;color:#dce3e2;font:600 12px/1.5 ui-monospace,Consolas,monospace}
+  .badge b{color:var(--copper)}
+  .gs-section{margin-top:26px}
+  .gs-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .gs-head h2{margin:0;font-size:clamp(20px,2.2vw,26px);color:var(--ivory);font-weight:650}
+  .gs-head p{margin:0;color:var(--silver);font-size:14px}
+  .gs-panel{background:linear-gradient(180deg,rgba(28,38,46,.88),rgba(20,28,34,.94));border:1px solid rgba(255,255,255,.09);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);padding:clamp(14px,2.2vw,22px)}
+  .controls-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #2c3740}
+  .ctrl-group{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+  .ctrl-item{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--silver)}
+  .ctrl-item output{color:var(--copper);font:700 14px/1 ui-monospace,Consolas,monospace;min-width:36px}
+  .ctrl-item input[type=range]{accent-color:var(--copper);cursor:pointer;width:130px}
+  .ctrl-item select{background:var(--deep);color:var(--ivory);border:1px solid #48545e;border-radius:5px;padding:5px 10px;font:inherit;font-size:13px}
+  .count-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill-stat{padding:4px 10px;border-radius:999px;font:650 12px/1.4 ui-monospace,Consolas,monospace;background:var(--deep);border:1px solid #323d46}
+  .pill-stat.up{color:#fb7185;border-color:#7f1d1d}
+  .pill-stat.down{color:#93c5fd;border-color:#1e3a8a}
+  .pill-stat.ns{color:#94a3b8}
+  .lab-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+  .chart-card{background:var(--deep);border:1px solid #2e3942;border-radius:7px;padding:14px;min-width:0}
+  .chart-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .chart-top h3{margin:0;font-size:16px;color:var(--ivory)}
+  .chart-top select{background:#182128;color:var(--ivory);border:1px solid #48545e;border-radius:5px;padding:4px 8px;font-size:13px;max-width:100%}
+  .canvas-wrap{position:relative;width:100%}
+  canvas{display:block;width:100%;height:320px;border-radius:5px;background:#0d1317}
+  .tooltip{position:absolute;pointer-events:none;background:rgba(16,22,27,.95);border:1px solid var(--copper);color:var(--ivory);padding:7px 10px;border-radius:5px;font-size:12px;line-height:1.45;white-space:nowrap;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .gene-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .g-metric{background:#161e24;border:1px solid #2b363f;border-radius:5px;padding:8px 10px}
+  .g-metric small{display:block;color:var(--silver);font-size:11px}
+  .g-metric strong{display:block;color:var(--ivory);font:650 14px/1.35 ui-monospace,Consolas,monospace;margin-top:2px}
+  .shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .shot-card{margin:0;background:linear-gradient(180deg,rgba(28,38,46,.88),rgba(20,28,34,.94));border:1px solid rgba(255,255,255,.09);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.26);overflow:hidden}
+  .shot-card img{display:block;width:100%;height:auto;background:#fff}
+  .shot-card figcaption{padding:12px 15px;font-size:13px;color:var(--silver);border-top:1px solid rgba(255,255,255,.08)}
+  .shot-card figcaption strong{display:block;color:var(--ivory);margin-bottom:3px;font-size:14px}
+  .pipeline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .pipe-card{background:linear-gradient(180deg,rgba(28,38,46,.86),rgba(20,28,34,.92));border:1px solid rgba(255,255,255,.09);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05);padding:17px;transition:transform .22s ease,border-color .22s ease}
+  .pipe-card:hover{transform:translateY(-2px);border-color:rgba(232,173,125,.42)}
+  .pipe-card small{color:var(--copper);font:650 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.08em}
+  .pipe-card h3{margin:4px 0 6px;font-size:16px;color:var(--ivory)}
+  .pipe-card p{margin:0;font-size:13.5px;color:var(--silver)}
+  .cmd-box{margin-top:14px;padding:12px 15px;background:var(--deep);border:1px solid #2f3a43;border-radius:6px;font:13px/1.6 ui-monospace,Consolas,monospace;color:#dce4e1;overflow-x:auto}
+  .bottom{margin-top:34px;padding-top:18px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--silver);font-size:14px}
+  @media(max-width:900px){.lab-grid,.shot-grid,.pipeline-grid{grid-template-columns:1fr}}
+  @media(max-width:560px){.gene-metrics{grid-template-columns:1fr 1fr}.ctrl-item input[type=range]{width:105px}canvas{height:270px}}
+</style>
+</head>
+<body class="lake-atlas">
+<a class="skip" href="#main">跳到内容</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../">Mingxuan<span>.</span></a>
+    <nav aria-label="作品导航">
+      <a href="../#featured">代表作品</a>
+      <a href="../#about-me">关于</a>
+      <a href="https://github.com/Xuan0809999">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="intro">
+    <div>
+      <div class="eyebrow">BIOINFORMATICS · PYTHON &amp; STREAMLIT</div>
+      <h1>GeneExpression Studio</h1>
+      <p class="lead">基因表达矩阵下游分析与交互式可视化平台：覆盖缺失值与低表达清洗 QC、Welch / Mann-Whitney 差异检验与 BH-FDR 校正、2D/3D PCA、层次聚类热图，以及严防数据泄露的分层交叉验证 ROC-AUC 评估。</p>
+      <div class="badges">
+        <span class="badge"><b>240 → 225</b> 基因 QC</span>
+        <span class="badge"><b>Welch / MWU</b> + BH-FDR</span>
+        <span class="badge"><b>5-Fold</b> 防泄露 CV</span>
+        <span class="badge"><b>102</b> 项 pytest 通过</span>
+      </div>
+    </div>
+    <aside>
+      <img src="../media/nightfall/gene-studio.jpg" alt="GeneExpression Studio 项目封面" width="960" height="540">
+      <b>GeneExpression Studio</b>
+      <small>Python · Streamlit · Plotly · scikit-learn</small>
+    </aside>
+  </header>
+
+  <section class="gs-section" aria-labelledby="labTitle">
+    <div class="gs-head">
+      <div>
+        <h2 id="labTitle">在线交互微型体验台（24 样本 · 225 保留基因）</h2>
+        <p>直接拖动阈值观察火山图显著性变化；点击任意基因点或下拉切换，实时查看单基因分组分布。</p>
+      </div>
+      <span id="statusText" class="badge">正在加载表达矩阵结果…</span>
+    </div>
+
+    <div class="gs-panel">
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <label class="ctrl-item">
+            <span>|log₂ FC| 阈值</span>
+            <input id="lfcRange" type="range" min="0" max="2.5" step="0.25" value="1">
+            <output id="lfcOut" for="lfcRange">1.00</output>
+          </label>
+          <label class="ctrl-item">
+            <span>BH-FDR 上限</span>
+            <select id="fdrSelect">
+              <option value="0.001">0.001</option>
+              <option value="0.01">0.01</option>
+              <option value="0.05" selected>0.05</option>
+              <option value="0.1">0.10</option>
+            </select>
+          </label>
+        </div>
+        <div class="count-pills" aria-live="polite">
+          <span class="pill-stat up" id="upCount">↑ Up —</span>
+          <span class="pill-stat down" id="downCount">↓ Down —</span>
+          <span class="pill-stat ns" id="nsCount">NS —</span>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="chart-card">
+          <div class="chart-top">
+            <h3>差异表达火山图 (Volcano Plot)</h3>
+            <span style="font-size:12px;color:var(--silver)">悬停看详情 · 点击点联动右侧</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="volcanoCanvas" role="img" aria-label="交互式差异表达火山图"></canvas>
+            <div id="volcanoTip" class="tooltip" hidden></div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-top">
+            <h3>单基因分组表达分布</h3>
+            <label aria-label="选择单基因">
+              <select id="geneSelect"></select>
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="boxCanvas" role="img" aria-label="单基因分组箱线与散点图"></canvas>
+            <div id="boxTip" class="tooltip" hidden></div>
+          </div>
+          <div class="gene-metrics">
+            <div class="g-metric"><small>log₂ Fold Change</small><strong id="mLfc">—</strong></div>
+            <div class="g-metric"><small>BH-FDR</small><strong id="mFdr">—</strong></div>
+            <div class="g-metric"><small>Control / Treatment 均值</small><strong id="mMeans">—</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gs-section" aria-labelledby="shotTitle">
+    <div class="gs-head">
+      <div>
+        <h2 id="shotTitle">完整版 Python / Streamlit 平台实机画面</h2>
+        <p>本地完整版支持上传自定义表达矩阵与分组 CSV、双向层次聚类热图、2D/3D PCA 与一键 ZIP 报告导出。</p>
+      </div>
+    </div>
+    <div class="shot-grid">
+      <figure class="shot-card">
+        <img src="../media/nightfall/gene-studio-volcano.png" alt="Streamlit 火山图与差异表达结果表界面" loading="lazy" width="1280" height="790">
+        <figcaption><strong>交互式火山图与可筛选结果表</strong>支持实时调节 Welch / Mann-Whitney 检验、BH-FDR 上限与 |log₂ FC| 阈值，并自动标注 Top 基因。</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <img src="../media/nightfall/gene-studio-roc.png" alt="分层交叉验证分类评估与 ROC-AUC 曲线界面" loading="lazy" width="1280" height="870">
+        <figcaption><strong>防泄露分层交叉验证评估（5-Fold CV ROC）</strong>所有标准化与 F-score 特征筛选严格限定在每折训练集内部，附带小样本过拟合风险提示。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="gs-section" aria-labelledby="pipeTitle">
+    <div class="gs-head">
+      <div>
+        <h2 id="pipeTitle">端到端分析流水线与工程质量</h2>
+        <p>模块化 Python 包结构（<code>src/gene_studio/{data,analysis,plots}.py</code>），经 102 项 pytest 与 Streamlit AppTest 自动化测试验证。</p>
+      </div>
+    </div>
+    <div class="pipeline-grid">
+      <div class="pipe-card"><small>01 · QC &amp; 清洗</small><h3>严格校验与过滤</h3><p>校验基因/样本唯一性与非负有限值，支持中位数/均值填充、低表达过滤、零方差剔除与 log₂(x+1) 变换。</p></div>
+      <div class="pipe-card"><small>02 · 差异表达</small><h3>统计检验与 BH-FDR</h3><p>支持双侧 Welch’s t-test 与 Mann-Whitney U 检验，采用对称相对变化量计算 log₂ FC，不可检验基因保留在 BH 校正族内。</p></div>
+      <div class="pipe-card"><small>03 · 降维聚类</small><h3>2D/3D PCA 与热图</h3><p>按基因标准化执行全矩阵 SVD 分解，输出主成分载荷；利用 SciPy 对 Top-N 差异基因和样本做双向层次聚类。</p></div>
+      <div class="pipe-card"><small>04 · 生物标志物</small><h3>多证据排序</h3><p>融合 BH 显著性、ANOVA F-score 与 Random Forest / L1 逻辑回归特征重要性，输出候选标志物综合排序。</p></div>
+      <div class="pipe-card"><small>05 · 防泄露验证</small><h3>折内独立筛选 CV</h3><p>使用 StratifiedKFold 在训练折内独立拟合缩放与筛选，输出 OOF ROC-AUC、折均 AUC ± SD 与 Balanced Accuracy。</p></div>
+      <div class="pipe-card"><small>06 · 可复现交付</small><h3>一键 ZIP 分析包</h3><p>不依赖外部无头浏览器即可导出全部 CSV 结果表、独立交互式 HTML 图表及完整参数摘要文本报告。</p></div>
+    </div>
+    <div class="cmd-box">
+      # 本地运行完整 Streamlit 平台 &amp; 自动化测试<br>
+      pip install -r requirements.txt &amp;&amp; python -m streamlit run app.py &nbsp;&nbsp;|&nbsp;&nbsp; python -m pytest -v
+    </div>
+  </section>
+
+  <footer class="bottom">
+    <span>Mingxuan · GeneExpression Studio</span>
+    <div>
+      <a href="../">返回作品集首页</a> ·
+      <a href="https://github.com/Xuan0809999">GitHub 主页 ↗</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const vCanvas = el('volcanoCanvas'), bCanvas = el('boxCanvas');
+  const vTip = el('volcanoTip'), bTip = el('boxTip');
+  const lfcRange = el('lfcRange'), lfcOut = el('lfcOut'), fdrSelect = el('fdrSelect'), geneSelect = el('geneSelect');
+  let DATA = null, selectedGene = null, vPoints = [], bPoints = [];
+
+  function fitCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function classify(lfc, fdr, minLfc, alpha) {
+    if (fdr <= alpha && lfc >= minLfc) return 'Up';
+    if (fdr <= alpha && lfc <= -minLfc) return 'Down';
+    return 'NS';
+  }
+
+  function drawVolcano() {
+    if (!DATA) return;
+    const minLfc = parseFloat(lfcRange.value), alpha = parseFloat(fdrSelect.value);
+    lfcOut.textContent = minLfc.toFixed(2);
+    const { ctx, w, h } = fitCanvas(vCanvas);
+    ctx.fillStyle = '#0d1317';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 48, r: 18, t: 20, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const maxAbsX = Math.max(3.2, ...DATA.genes.map(g => Math.abs(g[1])));
+    const maxY = Math.max(4, ...DATA.genes.map(g => g[3])) * 1.08;
+    const xp = x => pad.l + ((x + maxAbsX) / (2 * maxAbsX)) * pw;
+    const yp = y => pad.t + (1 - y / maxY) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#1d2730';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+    }
+
+    // Threshold dashed lines
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#64748b';
+    const yCut = yp(-Math.log10(alpha));
+    if (yCut >= pad.t && yCut <= h - pad.b) {
+      ctx.beginPath(); ctx.moveTo(pad.l, yCut); ctx.lineTo(w - pad.r, yCut); ctx.stroke();
+    }
+    for (const lx of new Set([-minLfc, minLfc])) {
+      const xc = xp(lx);
+      ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, h - pad.b); ctx.stroke();
+    }
+    ctx.restore();
+
+    let up = 0, down = 0, ns = 0;
+    vPoints = [];
+    const order = { NS: 0, Down: 1, Up: 2 };
+    const classified = DATA.genes.map(g => ({ raw: g, status: classify(g[1], g[2], minLfc, alpha) }))
+      .sort((a, b) => order[a.status] - order[b.status]);
+
+    for (const item of classified) {
+      const [name, lfc, fdr, negLog] = item.raw;
+      if (item.status === 'Up') up++;
+      else if (item.status === 'Down') down++;
+      else ns++;
+      const cx = xp(lfc), cy = yp(negLog);
+      const hasProfile = Object.prototype.hasOwnProperty.call(DATA.top_profiles, name);
+      const isSel = name === selectedGene;
+      ctx.beginPath();
+      ctx.arc(cx, cy, isSel ? 6 : 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = item.status === 'Up' ? 'rgba(244,63,94,0.85)' : item.status === 'Down' ? 'rgba(96,165,250,0.85)' : 'rgba(148,163,184,0.45)';
+      ctx.fill();
+      if (isSel) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#e8ad7d';
+        ctx.stroke();
+      }
+      vPoints.push({ name, lfc, fdr, negLog, status: item.status, x: cx, y: cy, hasProfile });
+    }
+
+    el('upCount').textContent = `↑ Up ${up}`;
+    el('downCount').textContent = `↓ Down ${down}`;
+    el('nsCount').textContent = `NS ${ns}`;
+
+    // Axes labels
+    ctx.fillStyle = '#9eb0b5';
+    ctx.font = '11px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'center';
+    for (const tx of [-2, -1, 0, 1, 2]) {
+      const x = xp(tx);
+      ctx.fillText(String(tx), x, h - 20);
+    }
+    ctx.fillText('log2 fold change', pad.l + pw / 2, h - 5);
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxY * (4 - i)) / 4;
+      ctx.fillText(val.toFixed(0), pad.l - 7, pad.t + (ph * i) / 4 + 4);
+    }
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('-log10(FDR)', 0, 0);
+    ctx.restore();
+  }
+
+  function quantile(sorted, p) {
+    const pos = (sorted.length - 1) * p;
+    const base = Math.floor(pos), rest = pos - base;
+    return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+  }
+
+  function drawBoxplot() {
+    if (!DATA || !selectedGene || !DATA.top_profiles[selectedGene]) return;
+    const vals = DATA.top_profiles[selectedGene];
+    const row = DATA.genes.find(g => g[0] === selectedGene);
+    if (row) {
+      el('mLfc').textContent = (row[1] >= 0 ? '+' : '') + row[1].toFixed(3);
+      el('mFdr').textContent = row[2].toExponential(2);
+      el('mMeans').textContent = `${row[4].toFixed(1)} / ${row[5].toFixed(1)}`;
+    }
+    const { ctx, w, h } = fitCanvas(bCanvas);
+    ctx.fillStyle = '#0d1317';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const minV = Math.min(...vals), maxV = Math.max(...vals);
+    const span = Math.max(0.5, maxV - minV);
+    const lo = minV - span * 0.12, hi = maxV + span * 0.12;
+    const yp = v => pad.t + (1 - (v - lo) / (hi - lo)) * ph;
+
+    ctx.strokeStyle = '#1d2730';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+    }
+
+    const groups = ['Control', 'Treatment'];
+    const colors = { Control: '#7cc7ab', Treatment: '#60a5fa' };
+    bPoints = [];
+    groups.forEach((grp, gi) => {
+      const cx = pad.l + pw * (gi === 0 ? 0.30 : 0.70);
+      const boxW = Math.min(72, pw * 0.22);
+      const items = [];
+      DATA.sample_groups.forEach((s, si) => { if (s.g === grp) items.push({ id: s.id, v: vals[si] }); });
+      const sorted = items.map(it => it.v).sort((a, b) => a - b);
+      const q1 = quantile(sorted, 0.25), med = quantile(sorted, 0.5), q3 = quantile(sorted, 0.75);
+      const mn = sorted[0], mx = sorted[sorted.length - 1];
+      const col = colors[grp];
+
+      // Whiskers
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, yp(mx)); ctx.lineTo(cx, yp(q3));
+      ctx.moveTo(cx, yp(q1)); ctx.lineTo(cx, yp(mn));
+      ctx.moveTo(cx - boxW * 0.28, yp(mx)); ctx.lineTo(cx + boxW * 0.28, yp(mx));
+      ctx.moveTo(cx - boxW * 0.28, yp(mn)); ctx.lineTo(cx + boxW * 0.28, yp(mn));
+      ctx.stroke();
+
+      // Box
+      ctx.fillStyle = gi === 0 ? 'rgba(124,199,171,0.18)' : 'rgba(96,165,250,0.18)';
+      ctx.fillRect(cx - boxW / 2, yp(q3), boxW, Math.max(2, yp(q1) - yp(q3)));
+      ctx.strokeRect(cx - boxW / 2, yp(q3), boxW, Math.max(2, yp(q1) - yp(q3)));
+
+      // Median
+      ctx.beginPath();
+      ctx.moveTo(cx - boxW / 2, yp(med));
+      ctx.lineTo(cx + boxW / 2, yp(med));
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Sample points
+      items.forEach((it, idx) => {
+        const jitter = ((idx % 5) - 2) * (boxW * 0.14);
+        const px = cx + jitter, py = yp(it.v);
+        ctx.beginPath();
+        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        bPoints.push({ id: it.id, g: grp, v: it.v, x: px, y: py });
+      });
+
+      ctx.fillStyle = '#dce3e2';
+      ctx.font = '12px system-ui,"Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${grp} (n=${items.length})`, cx, h - 12);
+    });
+
+    ctx.fillStyle = '#9eb0b5';
+    ctx.font = '11px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const val = hi - ((hi - lo) * i) / 4;
+      ctx.fillText(val.toFixed(1), pad.l - 7, pad.t + (ph * i) / 4 + 4);
+    }
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('log2(expr + 1)', 0, 0);
+    ctx.restore();
+  }
+
+  function nearest(points, mx, my, maxDist) {
+    let best = null, dBest = maxDist * maxDist;
+    for (const p of points) {
+      const d = (p.x - mx) ** 2 + (p.y - my) ** 2;
+      if (d <= dBest) { dBest = d; best = p; }
+    }
+    return best;
+  }
+
+  vCanvas.addEventListener('mousemove', e => {
+    const r = vCanvas.getBoundingClientRect();
+    const p = nearest(vPoints, e.clientX - r.left, e.clientY - r.top, 14);
+    if (!p) { vTip.hidden = true; vCanvas.style.cursor = 'default'; return; }
+    vCanvas.style.cursor = p.hasProfile ? 'pointer' : 'default';
+    vTip.innerHTML = `<b>${p.name}</b> (${p.status})<br>log2FC: ${p.lfc.toFixed(3)}<br>FDR: ${p.fdr.toExponential(2)}${p.hasProfile ? '<br><span style="color:#e8ad7d">点击查看右侧分布</span>' : ''}`;
+    vTip.style.left = Math.min(r.width - 155, Math.max(6, p.x + 10)) + 'px';
+    vTip.style.top = Math.max(6, p.y - 44) + 'px';
+    vTip.hidden = false;
+  });
+  vCanvas.addEventListener('mouseleave', () => { vTip.hidden = true; });
+  vCanvas.addEventListener('click', e => {
+    const r = vCanvas.getBoundingClientRect();
+    const p = nearest(vPoints, e.clientX - r.left, e.clientY - r.top, 16);
+    if (p && p.hasProfile) {
+      selectedGene = p.name;
+      geneSelect.value = selectedGene;
+      drawVolcano();
+      drawBoxplot();
+    }
+  });
+
+  bCanvas.addEventListener('mousemove', e => {
+    const r = bCanvas.getBoundingClientRect();
+    const p = nearest(bPoints, e.clientX - r.left, e.clientY - r.top, 14);
+    if (!p) { bTip.hidden = true; return; }
+    bTip.innerHTML = `<b>${p.id}</b> · ${p.g}<br>log2(expr+1): ${p.v.toFixed(3)}`;
+    bTip.style.left = Math.min(r.width - 140, Math.max(6, p.x + 10)) + 'px';
+    bTip.style.top = Math.max(6, p.y - 36) + 'px';
+    bTip.hidden = false;
+  });
+  bCanvas.addEventListener('mouseleave', () => { bTip.hidden = true; });
+
+  lfcRange.addEventListener('input', drawVolcano);
+  fdrSelect.addEventListener('change', drawVolcano);
+  geneSelect.addEventListener('change', () => {
+    selectedGene = geneSelect.value;
+    drawVolcano();
+    drawBoxplot();
+  });
+  window.addEventListener('resize', () => { drawVolcano(); drawBoxplot(); });
+
+  fetch('gene-studio-data.json')
+    .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(json => {
+      DATA = json;
+      const topKeys = Object.keys(DATA.top_profiles);
+      topKeys.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g; opt.textContent = g;
+        geneSelect.appendChild(opt);
+      });
+      selectedGene = topKeys[0];
+      geneSelect.value = selectedGene;
+      el('statusText').textContent = `已载入 ${DATA.meta.genes_after} 个保留基因 · ${DATA.meta.samples} 样本 · OOF AUC ${DATA.meta.cv_oof_auc.toFixed(3)}`;
+      drawVolcano();
+      drawBoxplot();
+    })
+    .catch(() => {
+      el('statusText').textContent = '数据加载失败，请通过本地服务器预览。';
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,67 +1,263 @@
 <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#12181c" name="theme-color"/>
+<meta content="Mingxuan 的个人作品集。西交利物浦大学大数据专业，包含三维琥珀湖自驾、航班延误数据调查局、网络包显微镜与多项交互实验。" name="description"/>
+<title>Mingxuan 的个人作品集 · 数据、网络与琥珀湖</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<link rel="stylesheet" href="media/nightfall/home.css"/>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="media/nightfall/lake-display.woff2"/>
+<link rel="stylesheet" href="media/nightfall/type.css"/>
+</head>
+<body class="studio-home afterglow">
+<a class="skip-site" href="#featured">跳到作品</a>
 
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#12181c" name="theme-color"/><meta content="Mingxuan 的个人作品集。驾驶越野车逛琥珀湖，探索航班延误数据，观察网络请求的排队与分流。" name="description"/><title>Mingxuan 的个人作品集 · 数据、网络与琥珀湖</title>
-<style>
-:root{--ink:#21352e;--muted:#54665b;--paper:#f7f6ee;--line:#cbd0be;--dark:#162c26;--amber:#f3c280}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}button,summary,a{touch-action:manipulation}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc782e;outline-offset:4px}button[hidden],[hidden]{display:none!important}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}.wrap{max-width:1240px;margin:auto;padding:0 clamp(18px,5vw,64px)}header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-block:18px!important}.brand{font-weight:730;letter-spacing:.02em;text-decoration:none;white-space:nowrap}.wing{display:inline-block;color:#ad5830;margin-right:9px;font-size:20px}nav{display:flex;gap:clamp(12px,3vw,32px);font-size:14px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
-#patrol{background:var(--dark);color:#fff6e8}.hero{position:relative;isolation:isolate;min-height:clamp(400px,46vw,580px);display:flex;align-items:end;overflow:hidden;border-top:1px solid #b8b59c;border-bottom:5px solid #d9a56a}.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 49%;z-index:-2;image-rendering:pixelated}.hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#142820de 0%,#1a27249c 29%,transparent 62%),linear-gradient(0deg,#14231ccf,transparent 40%)}.hero-copy{width:100%;padding-bottom:clamp(22px,3vw,44px)}h1,h2,h3,p,figure{margin:0}h1{font:normal clamp(78px,10.6vw,144px)/.87 Georgia,"Times New Roman",serif;letter-spacing:-.065em;color:#fff2d4}h1 span{display:block;font:600 clamp(23px,3.1vw,43px)/1.3 system-ui;letter-spacing:.05em;margin:8px 0 12px}.hero-copy p{max-width:32em;color:#eee9d5}.launch{display:inline-flex;align-items:center;gap:12px;margin-top:18px;border:0;border-radius:3px;padding:10px 24px;background:#ffce8e;color:#203127;font-weight:bold}.launch:hover{background:#ffdcad}.playIcon{font-size:14px}.hero-meta{color:#c7d0bb;font:13px/1.5 Consolas,monospace;display:flex;justify-content:space-between;gap:12px;padding-block:10px!important}.gameSlot iframe{width:100%;height:clamp(430px,76vh,830px);border:0;display:block}.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px max(16px,4vw);background:#21382e;font-size:14px}.bar button{color:white;border:1px solid #8d9d8a;background:transparent;border-radius:2px;padding:3px 10px}.stage:fullscreen{display:flex;height:100%;flex-direction:column}.stage:fullscreen .gameSlot,.stage:fullscreen iframe{height:100%;flex:1;min-height:0}
-section.content{padding:clamp(35px,6vw,68px) 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(23px,3vw,36px);line-height:1.3;letter-spacing:-.04em;margin-bottom:12px}h3{font-size:19px;line-height:1.5}.split{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(18px,6vw,85px)}.copy p+p{margin-top:12px}.copy{max-width:760px;color:#40534b}.eyebrow{font:13px/1.5 Consolas,monospace;letter-spacing:.1em;color:#6b735d;margin-bottom:6px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}.gallery img{width:100%;aspect-ratio:1.84;object-fit:cover;display:block;border:1px solid #a8ad96;border-radius:4px;image-rendering:pixelated}.gallery figcaption{padding:11px 0 0;color:var(--muted);font-size:15px}.gallery strong{display:block;color:var(--ink);font-size:19px}.notes{border-left:3px solid #cbb889;padding-left:18px;margin:0}.notes>div+div{margin-top:19px}.notes dt{font-weight:700}.notes dd{margin:3px 0 0;color:var(--muted)}.proof{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:20px 0}.proof b{font:normal clamp(28px,4vw,48px)/1.2 Georgia,serif;display:block;color:var(--ink)}.proof span{font-size:14px}.ref{margin-top:18px;color:var(--muted)}summary{cursor:pointer}footer{padding:22px 0;color:var(--muted);font-size:14px}footer .wrap{display:flex;justify-content:space-between}
-@media(max-width:700px){header{padding-block:12px!important}nav{gap:11px;font-size:13px}.brand{font-size:15px}.hero{min-height:450px}.hero img{object-position:58% center}.hero:after{background:linear-gradient(0deg,#16251ef5,transparent 85%)}.hero-copy{padding-bottom:22px}.split,.gallery{grid-template-columns:1fr}.gallery{gap:22px}.hero-meta{font-size:12px}.gameSlot iframe{height:70vh;min-height:360px}}@media(max-width:385px){nav a:first-child{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.profile-school{color:var(--muted)}#author h3{margin-bottom:8px}.profile-contact{margin-top:16px;overflow-wrap:anywhere}@media(max-width:480px){header.wrap{flex-wrap:wrap;row-gap:2px}}@media(max-width:385px){nav a:first-child{display:inline}}#one-second{--sec-paper:#fffdf4;--sec-accent:#96532e;--sec-line:#d2d4bc}.second-grid{display:grid;grid-template-columns:1fr minmax(265px,.92fr);align-items:center;gap:clamp(24px,6vw,80px)}.second-intro p{max-width:29em;color:var(--muted)}#secondHistory{display:flex;gap:5px;margin:24px 0 12px}#secondHistory i{width:19px;height:7px;border-radius:1px;background:#d1d5c5}#secondHistory .done{background:#486854}#secondHistory .now{background:#b67443}.second-how{font-size:14px}.second-console{padding:14px 20px 12px;background:#233c32;color:#fff4db;border-radius:9px;box-shadow:0 4px 0 #c8c3a8}.second-top{display:flex;justify-content:space-between;border-bottom:1px solid #627366;padding-bottom:8px;font:14px/1.5 Consolas,monospace;color:#efe7ca}#secondPad{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;width:100%;min-height:165px;background:transparent;border:0;color:#ffe2a6;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;border-radius:4px}#secondPad:hover{background:#ffffff08}#secondPad[data-held]{background:#364d3d}.second-face{display:grid;place-content:center;text-align:center;width:86px;height:86px;border:2px dashed #c09f6a;border-radius:50%;outline:1px solid #849478;outline-offset:5px;background:#284438}.second-face b{display:block;font:44px/.94 Georgia,serif}.second-face small{font:11px/1.4 Consolas,monospace;letter-spacing:.17em}#secondPad[data-held] .second-face{background:#f2cb8e;color:#213a2c;border-color:#806e49}#secondPad:disabled{opacity:.7;cursor:default}#secondFeedback{min-height:1.9em;text-align:center;border-top:1px solid #627366;padding:8px 0 0;font-size:14px;font-variant-numeric:tabular-nums}#secondResult{margin-top:32px;border-top:1px solid var(--sec-line);padding-top:20px}.second-result-head,.second-buttons{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.second-result-head p{color:var(--muted);margin-top:3px}.second-buttons button{background:var(--sec-paper);border:1px solid #8d9d87;color:var(--ink);border-radius:4px;padding:6px 12px;font-weight:600;font-size:14px}.second-buttons button:first-child{background:var(--ink);color:#fff2d4}.second-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0;color:var(--muted);font-size:14px}.second-stats strong{display:block;color:var(--ink);font-size:19px}#secondChart{display:block;width:100%;background:#fcfbf3;border:1px solid var(--sec-line);border-radius:5px}.second-details{margin-top:12px;font-size:14px}.second-details table{width:min(100%,680px);margin-top:8px;border-collapse:collapse}.second-details th,.second-details td{text-align:left;padding:5px;border-bottom:1px solid var(--sec-line)}#secondFileStatus{font-size:14px}@media(max-width:700px){.second-grid{grid-template-columns:1fr;gap:15px}#secondHistory{margin:12px 0}.second-stats{gap:6px}.second-stats strong{font-size:16px}.second-console{padding:12px}.second-how{font-size:13px}#secondPad{min-height:150px}}
+<header class="lake-nav">
+  <div class="container">
+    <a class="signature" href="./" aria-label="Mingxuan 作品集首页">Mingxuan<span>.</span></a>
+    <nav aria-label="作品集导航">
+      <a href="#featured">代表作品</a>
+      <a href="#experiments">小实验</a>
+      <a href="#course-project">课程手记</a>
+      <a href="#about-me">关于</a>
+    </nav>
+  </div>
+</header>
 
-.second-choices{display:flex;align-items:center;gap:6px;margin:15px 0 0;padding:0;border:0}.second-choices legend{font-weight:600;padding:0 0 4px;color:var(--ink);font-size:14px}.second-choices label{display:inline-flex;position:relative;cursor:pointer}.second-choices input{position:absolute;opacity:0;width:1px;height:1px}.second-choices span{min-width:64px;padding:6px 12px;border:1px solid #879883;border-radius:5px;text-align:center;color:#334d40;background:#fffdf4;font-weight:650}.second-choices input:checked+span{background:#284438;color:#ffe3ac;border-color:#284438}.second-choices input:focus-visible+span{outline:3px solid #ad6834;outline-offset:2px}#secondPad{touch-action:manipulation}
-.hero-copy{padding-block:56px 50px}.hero-copy h1{font-size:clamp(64px,8.4vw,116px);line-height:.97;margin-bottom:20px}
-.hero-copy h1 small{display:block;font:600 18px/1.4 system-ui,sans-serif;letter-spacing:.12em;margin-bottom:10px;color:#ffe0ac}
-.hero-copy p{max-width:30em;line-height:1.85;color:#fff7e5;text-wrap:pretty}
-.hero:after{background:linear-gradient(90deg,#11251ef0,#16291fd4 25%,#182c2166 52%,transparent 76%),linear-gradient(0deg,#16251e88,transparent 58%)}
-.project-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px}
-.project-actions .launch,.try-time{margin:0;padding:10px 18px;min-height:46px}
-.try-time{display:inline-flex;align-items:center;gap:10px;border:1px solid #efdab3;border-radius:3px;background:#172e27d9;color:#fff0d8;text-decoration:none;font-weight:650}
-.try-time:hover{background:#294539}.course-link{display:inline-block;margin-top:14px;color:#284f40;font-weight:650}
-@media(max-width:700px){.hero-copy{padding-block:38px 30px}.hero:after{background:linear-gradient(0deg,#12261ff7,#16261ec9 48%,#18291f08 96%)}}
-@media(max-width:385px){.project-actions{gap:8px}.project-actions .launch,.try-time{padding:9px 12px}}
-</style><link href="labs/gallery.css?v=duo1" rel="stylesheet"/><link href="labs/studio.css" rel="stylesheet"/><style>
-.folio-actions .drive-entry{background:#f3c280;color:#24332b;box-shadow:inset 0 0 0 1px #875633,3px 3px 0 #b9aa89}
-.folio-actions .drive-entry:hover{background:#ffcf8c}
-</style><link rel="stylesheet" href="labs/atlas/featured.css"><link rel="stylesheet" href="media/nightfall/home.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="media/nightfall/lake-display.woff2"><link rel="stylesheet" href="media/nightfall/type.css"></head><body class="studio-home afterglow"><a class="skip-site" href="#featured">跳到作品</a><header class="lake-nav"><div class="container"><a class="signature" href="./" aria-label="Mingxuan 作品集首页">Mingxuan<span>.</span></a><nav aria-label="作品集导航"><a href="#featured">代表作品</a><a href="#experiments">小实验</a><a href="#course-project">手记</a></nav></div></header><main><section class="lake-front" aria-labelledby="about"><picture><source media="(max-width:620px)" srcset="media/nightfall/shore-mobile.jpg"><img src="media/nightfall/shore.jpg" alt="琥珀湖概念图，黄昏的木屋和一辆亮起车灯的越野车" width="1440" height="714" fetchpriority="high"></picture><div class="hero-scrim"></div><div class="container"><div class="front-text"><p class="overline">MINGXUAN · 个人作品集</p><h1 id="about">湖畔实验室<span>.</span></h1><p class="lede">我在西交利物浦大学读大数据。这里有我研究过的航班、拆解过的网络，还有一座可以开车逛的琥珀湖。</p><div class="front-actions"><a href="drive/">开车逛逛 <b aria-hidden="true">↗</b></a><a href="#featured">直接浏览作品 <b aria-hidden="true">↓</b></a></div></div></div></section><div class="container shelf"><section id="featured" class="collection"><h2>代表作品</h2><div class="work-grid"><a class="work-card" href="drive/"><div class="work-art"><img src="media/nightfall/drive.jpg" alt="" width="920" height="310" decoding="async"></div><div class="work-copy"><small>三维探索</small><h3>琥珀湖自驾<span aria-hidden="true">↗</span></h3><p>沿环湖公路出发，在机场、灯塔和码头之间发现作品。</p></div></a>
-<a class="work-card" href="labs/flight-atlas.html"><div class="work-art"><img src="media/nightfall/flights.jpg" alt="" width="920" height="310" decoding="async"></div><div class="work-copy"><small>数据可视化</small><h3>航班延误调查局<span aria-hidden="true">↗</span></h3><p>早班和晚班谁更准时？从五千条航班记录里找证据。</p></div></a>
-<a class="work-card" href="labs/packet-lab.html"><div class="work-art"><img src="media/nightfall/network.jpg" alt="" width="920" height="310" decoding="async"></div><div class="work-copy"><small>网络系统</small><h3>网络包显微镜<span aria-hidden="true">↗</span></h3><p>让一台服务器慢下来，跟着一个请求观察它在哪里排队。</p></div></a></div></section><section id="experiments" class="collection"><h2>小实验</h2><div class="specimen-grid"><a class="specimen" href="labs/signals.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/signals.jpg" alt=""></div><div><h3>看图猜数据</h3><p>食堂、巴士还是宿舍？读一天的曲线，找出藏在高峰里的线索。</p></div></a>
-<a class="specimen" href="labs/island.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/island.jpg" alt=""></div><div><h3>把名字种成一座岛</h3><p>用一个名字生成海岸、森林和灯塔，把它保存成一张可以分享的明信片。</p></div></a>
-<a class="specimen" href="labs/typing.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/typing.jpg" alt=""></div><div><h3>打字节奏分析器</h3><p>输入一段话，看看哪几次停顿拉长了你的节拍。</p></div></a>
-<a class="specimen" href="labs/lake.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/lake.jpg" alt=""></div><div><h3>绕湖路线实验室</h3><p>在琥珀湖的八个航标之间规划一圈，比较航线长度。</p></div></a>
-<a class="specimen" href="labs/rps.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/rps.jpg" alt=""></div><div><h3>电脑猜不透我的石头剪刀布？</h3><p>连出十二手，看看电脑能不能抓住你的习惯。</p></div></a>
-<a class="specimen" href="labs/pelican.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/pelican.jpg" alt=""></div><div><h3>手势指挥鹈鹕骑车</h3><p>挥手换道，向上划跳过木箱，沿堤岸收集小鱼。</p></div></a>
-<a class="specimen" href="labs/metro.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/metro.jpg" alt=""></div><div><h3>迷你地铁调度员</h3><p>看站台客流，安排两列车往返海湾支线。</p></div></a>
-<a class="specimen" href="labs/paths.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/paths.jpg" alt=""></div><div><h3>哪里才是最短路？</h3><p>在带权路网上选一条路，再和最短路线对照。</p></div></a>
-<a class="specimen" href="#one-second"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/timer.jpg" alt=""></div><div><h3>时间感挑战</h3><p>给自己计时十轮，看看手感与时钟相差多少。</p></div></a></div></section><section id="course-project" class="course-card"><a href="network-notes.html#notes"><img src="media/nightfall/notes.jpg" width="920" height="296" loading="lazy" alt=""><div><small>CSI205TC · 课程手记</small><h2 lang="en">Network field notes <span aria-hidden="true">↗</span></h2><p>从视频丢帧到网页加载，用三个问题理解网络。</p></div></a></section><section class="stage flight-box" id="patrol" aria-label="琥珀湖飞行"><div id="patrolCover"><div class="flight-image"><img src="media/nightfall/patrol.jpg" alt="" width="920" height="277" loading="lazy"></div><div class="flight-copy"><small>飞行体验 · PATROL</small><h2>换个角度看琥珀湖</h2><p>从驾驶舱出发，掠过刚才开车经过的湖岸。</p><button id="playPatrol" type="button">开始试玩 <span aria-hidden="true">↗</span></button><a href="#guide">飞行指南</a></div></div><div class="gameSlot" id="gameSlot"></div><div class="bar" hidden="" id="gameBar"><span>鼠标转向 · 长按加速 · 空格换视角 · F 发射</span><div><button hidden="" id="expandPatrol" type="button">全屏</button> <button id="closePatrol" type="button">退出试玩</button></div></div></section><section aria-labelledby="secondTitle" class="content" id="one-second">
-<div class="second-grid">
-<div class="second-intro"><h2 id="secondTitle">时间感挑战</h2><p>选好目标，点一下开始，感觉时间到了再点一下停止。每个目标各有十轮，可以随时切换。</p>
-<fieldset class="second-choices"><legend>目标时长</legend>
-<label><input checked="" name="secondTarget" type="radio" value="1000"/><span>1 秒</span></label>
-<label><input name="secondTarget" type="radio" value="5000"/><span>5 秒</span></label>
-<label><input name="secondTarget" type="radio" value="10000"/><span>10 秒</span></label></fieldset>
-<div aria-label="十轮进度" id="secondHistory"></div>
-<p class="second-how" id="secondHow">用鼠标、触屏或键盘都能玩。选中计时按钮后，按空格或回车一次开始，再按一次停止。</p></div>
-<div class="second-console"><div class="second-top"><span id="secondRound">第 1 / 10 轮</span><span id="secondTargetLabel">目标 1 秒</span></div>
-<button aria-describedby="secondHow" aria-pressed="false" id="secondPad" type="button"><span aria-hidden="true" class="second-face"><b id="secondDial">1</b><small>SEC</small></span><strong id="secondAction">点击开始</strong></button>
-<div aria-atomic="true" aria-live="polite" id="secondFeedback" role="status">准备好就开始。</div></div>
-</div>
-<div hidden="" id="secondResult"><div class="second-result-head"><div><h3 id="secondResultTitle">你的十轮成绩</h3><p id="secondTrend"></p></div><div class="second-buttons"><button id="secondSave" type="button">保存成绩图</button><button id="secondAgain" type="button">再玩十轮</button></div></div>
-<div class="second-stats"><div>平均用时<strong id="secondMean"></strong></div><div>平均误差幅度<strong id="secondAbs"></strong></div><div>最准的一轮<strong id="secondBest"></strong></div></div>
-<canvas aria-label="十轮误差曲线；具体数值见逐轮记录" id="secondChart" role="img"></canvas>
-<details class="second-details"><summary>查看逐轮记录</summary><table><thead><tr><th scope="col">轮次</th><th scope="col">实际用时</th><th scope="col">与目标的差距</th></tr></thead><tbody id="secondRows"></tbody></table></details><span id="secondFileStatus" role="status"></span>
-</div></section><section class="content" id="guide"><div class="eyebrow" lang="en">FLIGHT GUIDE</div><h2>选一条航线</h2><p>第一次玩可以先选 Free Flight 熟悉转向。准备好以后，从 Modes 切换挑战。</p><div class="gallery"><figure><img alt="绕湖模式实机画面：下一座航标、计时和湖岸小地图" loading="lazy" src="media/nightfall/patrol-circuit.webp"/><figcaption><strong>绕湖计时 · Lake Circuit</strong>沿金色航标飞回起点。结算页会列出八段用时，再飞一圈时可以追赶自己的最佳轨迹。</figcaption></figure><figure><img alt="空战实机画面：敌机进入绿色锁定框" loading="lazy" src="media/nightfall/patrol-duel.webp"/><figcaption><strong>空中对决 · Air Duel</strong>看到绿色 LOCK 时按 F 发射。遇到来袭提示就单击翻滚，在三格护盾耗尽前逐一击落十架敌机。</figcaption></figure></div></section>
-<div class="log-grid"><section class="content split" id="journal"><div><div class="eyebrow" lang="en">DEVELOPMENT NOTES</div><h2>从巡航到对决</h2></div><dl class="notes"><div><dt>先把飞行本身做出来</dt><dd>第一版让玩家在同一片湖区上空自由转向、加速和翻滚。按空格，能在追尾、驾驶舱和俯视视角之间切换。</dd></div><div><dt>让导弹有可以追逐的对手</dt><dd>我提出把敌机放进游戏，让它们能还击。最初一轮有三架，后来我把目标提高到十架，保留逐架交手的节奏。</dd></div><div><dt>给喜欢看风景的玩家一个目标</dt><dd>我也选了绕湖计时。现在航标把湖湾和山脊串成一圈，分段成绩能告诉玩家下一次值得在哪一段试试不同的飞法。</dd></div></dl></section><section class="content split" id="proof"><div><div class="eyebrow" lang="en">TEST FLIGHTS</div><h2>飞行验证</h2></div><div class="copy"><p>下面两项来自桌面浏览器自动化试飞。</p><div class="proof"><div><b>1:47.31</b><span>依次经过 8 个航标并完赛</span></div><div><b>10 / 10</b><span>逐架击落并进入胜利结算</span></div></div><p>测试从网页里的「开始试玩」进入，检查了成绩记录、重开挑战、切回自由飞行和退出试玩。</p></div></section></div>
-<section class="content split" id="author"><div><h2>项目分工</h2></div><div class="copy"><p>我想让来访的人能在个人网站上直接玩一局。制作过程中，我选定了空战和绕湖两个挑战，提出敌机数量与网站试玩入口的要求。AI 协助编写代码、绘制游戏场景并完成自动化测试。</p><p>地形用 WebGL2 绘制，驾驶舱和仪表用 Canvas 2D 绘制。网页离线版可以用一个 HTML 文件运行。</p><details class="ref"><summary>参考的作品集</summary><p><a href="https://ashamblin05.github.io/">Aedan Shamblin</a> 的项目附件、<a href="https://vinhhaportfolio.com/">Vinh Ha</a> 的设计迭代、<a href="https://rashmee-g.github.io/">Rashmee Gade</a> 的分工说明，以及 <a href="https://adequin.github.io/index.html">Andy Dequin</a> 用图片引入作品的方式，为本页提供了参考。</p></details></div></section></div></main><footer class="lake-foot"><div class="container"><span>Mingxuan · 个人作品集</span><a href="https://github.com/Xuan0809999">GitHub ↗</a></div></footer>
+<main>
+  <section class="lake-front" aria-labelledby="hero-title">
+    <picture>
+      <source media="(max-width:620px)" srcset="media/nightfall/shore-mobile.jpg">
+      <img src="media/nightfall/shore.jpg" alt="琥珀湖概念图，黄昏的木屋和一辆亮起车灯的越野车" width="1440" height="714" fetchpriority="high">
+    </picture>
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="front-text">
+        <p class="overline"><i class="overline-dot" aria-hidden="true"></i>MINGXUAN · 个人作品集</p>
+        <h1 id="hero-title">湖畔实验室<span>.</span></h1>
+        <p class="lede">我在西交利物浦大学读大数据。这里有我研究过的航班、拆解过的网络，还有一座可以开车逛的琥珀湖。</p>
+        <div class="front-actions">
+          <a href="drive/">开车逛逛 <b aria-hidden="true">↗</b></a>
+          <a href="#featured">直接浏览作品 <b aria-hidden="true">↓</b></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container shelf">
+    <section id="featured" class="collection reveal">
+      <div class="eyebrow" lang="en">SELECTED WORKS</div>
+      <h2>代表作品</h2>
+      <div class="work-grid">
+        <a class="work-card" href="labs/gene-studio.html">
+          <div class="work-art"><img src="media/nightfall/gene-studio.jpg" alt="" width="920" height="518" decoding="async"></div>
+          <div class="work-copy"><small>生信与数据平台</small><h3>GeneExpression Studio<span aria-hidden="true">↗</span></h3><p>基因表达矩阵下游分析与可视化：QC、火山图、PCA、热图与防泄露 ROC 评估。</p></div>
+        </a>
+        <a class="work-card" href="drive/">
+          <div class="work-art"><img src="media/nightfall/drive.jpg" alt="" width="920" height="310" decoding="async"></div>
+          <div class="work-copy"><small>三维探索</small><h3>琥珀湖自驾<span aria-hidden="true">↗</span></h3><p>沿环湖公路出发，在机场、灯塔和码头之间发现作品。</p></div>
+        </a>
+        <a class="work-card" href="labs/flight-atlas.html">
+          <div class="work-art"><img src="media/nightfall/flights.jpg" alt="" width="920" height="310" decoding="async"></div>
+          <div class="work-copy"><small>数据可视化</small><h3>航班延误调查局<span aria-hidden="true">↗</span></h3><p>早班和晚班谁更准时？从 5,000 条航班记录里找证据。</p></div>
+        </a>
+        <a class="work-card" href="labs/packet-lab.html">
+          <div class="work-art"><img src="media/nightfall/network.jpg" alt="" width="920" height="310" decoding="async"></div>
+          <div class="work-copy"><small>网络系统</small><h3>网络包显微镜<span aria-hidden="true">↗</span></h3><p>让一台服务器慢下来，跟着一个请求观察它在哪里排队。</p></div>
+        </a>
+      </div>
+    </section>
+
+    <section id="experiments" class="collection reveal">
+      <div class="eyebrow" lang="en">INTERACTIVE LABS</div>
+      <h2>小实验</h2>
+      <div class="specimen-grid">
+        <a class="specimen" href="labs/signals.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/signals.jpg" alt=""></div><div><h3>看图猜数据</h3><p>食堂、巴士还是宿舍？读一天的曲线，找出藏在高峰里的线索。</p></div></a>
+        <a class="specimen" href="labs/island.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/island.jpg" alt=""></div><div><h3>把名字种成一座岛</h3><p>用一个名字生成海岸、森林和灯塔，把它保存成一张可以分享的明信片。</p></div></a>
+        <a class="specimen" href="labs/typing.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/typing.jpg" alt=""></div><div><h3>打字节奏分析器</h3><p>输入一段话，看看哪几次停顿拉长了你的节拍。</p></div></a>
+        <a class="specimen" href="labs/lake.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/lake.jpg" alt=""></div><div><h3>绕湖路线实验室</h3><p>在琥珀湖的八个航标之间规划一圈，比较航线长度。</p></div></a>
+        <a class="specimen" href="labs/rps.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/rps.jpg" alt=""></div><div><h3>猜拳习惯测试</h3><p>连出十二手石头剪刀布，看看电脑能不能抓住你的习惯。</p></div></a>
+        <a class="specimen" href="labs/pelican.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/pelican.jpg" alt=""></div><div><h3>手势指挥鹈鹕骑车</h3><p>挥手换道，向上划跳过木箱，沿堤岸收集小鱼。</p></div></a>
+        <a class="specimen" href="labs/metro.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/metro.jpg" alt=""></div><div><h3>迷你地铁调度员</h3><p>看站台客流，安排两列车往返海湾支线。</p></div></a>
+        <a class="specimen" href="labs/paths.html"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/paths.jpg" alt=""></div><div><h3>哪里才是最短路？</h3><p>在带权路网上选一条路，再和最短路线对照。</p></div></a>
+        <a class="specimen" href="#one-second"><div class="specimen-photo"><img loading="lazy" decoding="async" width="403" height="403" src="media/nightfall/timer.jpg" alt=""></div><div><h3>时间感挑战</h3><p>就在本页下方计时十轮，看看手感与时钟相差多少。</p></div></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="secondTitle" class="content reveal" id="one-second">
+      <div class="second-grid">
+        <div class="second-intro">
+          <div class="eyebrow" lang="en">TIMING BENCHMARK</div>
+          <h2 id="secondTitle">时间感挑战</h2>
+          <p>选好目标，点一下开始，感觉时间到了再点一下停止。每个目标各有十轮，可以随时切换。</p>
+          <fieldset class="second-choices">
+            <legend>目标时长</legend>
+            <label><input checked="" name="secondTarget" type="radio" value="1000"/><span>1 秒</span></label>
+            <label><input name="secondTarget" type="radio" value="5000"/><span>5 秒</span></label>
+            <label><input name="secondTarget" type="radio" value="10000"/><span>10 秒</span></label>
+          </fieldset>
+          <div aria-label="十轮进度" id="secondHistory"></div>
+          <p class="second-how" id="secondHow">用鼠标、触屏或键盘都能玩。选中计时按钮后，按空格或回车一次开始，再按一次停止。</p>
+        </div>
+        <div class="second-console">
+          <div class="second-top"><span id="secondRound">第 1 / 10 轮</span><span id="secondTargetLabel">目标 1 秒</span></div>
+          <button aria-describedby="secondHow" aria-pressed="false" id="secondPad" type="button">
+            <span aria-hidden="true" class="second-face"><b id="secondDial">1</b><small>SEC</small></span>
+            <strong id="secondAction">点击开始</strong>
+          </button>
+          <div aria-atomic="true" aria-live="polite" id="secondFeedback" role="status">准备好就开始。</div>
+        </div>
+      </div>
+      <div hidden="" id="secondResult">
+        <div class="second-result-head">
+          <div><h3 id="secondResultTitle">你的十轮成绩</h3><p id="secondTrend"></p></div>
+          <div class="second-buttons"><button id="secondSave" type="button">保存成绩图</button><button id="secondAgain" type="button">再玩十轮</button></div>
+        </div>
+        <div class="second-stats">
+          <div>平均用时<strong id="secondMean"></strong></div>
+          <div>平均误差幅度<strong id="secondAbs"></strong></div>
+          <div>最准的一轮<strong id="secondBest"></strong></div>
+        </div>
+        <canvas aria-label="十轮误差曲线；具体数值见逐轮记录" id="secondChart" role="img"></canvas>
+        <details class="second-details">
+          <summary>查看逐轮记录</summary>
+          <table><thead><tr><th scope="col">轮次</th><th scope="col">实际用时</th><th scope="col">与目标的差距</th></tr></thead><tbody id="secondRows"></tbody></table>
+        </details>
+        <span id="secondFileStatus" role="status"></span>
+      </div>
+    </section>
+
+    <section id="course-project" class="course-card reveal">
+      <a href="network-notes.html#notes">
+        <img src="media/nightfall/notes.jpg" width="920" height="296" loading="lazy" alt="">
+        <div>
+          <small>CSI205TC · 课程手记 <span class="lang-tag">EN</span></small>
+          <h2 lang="en">Network field notes <span aria-hidden="true">↗</span></h2>
+          <p>从视频丢帧到网页加载，用三个问题理解网络（英文课程笔记）。</p>
+        </div>
+      </a>
+    </section>
+
+    <section class="stage flight-box" id="patrol" aria-label="琥珀湖飞行">
+      <div id="patrolCover">
+        <div class="flight-image"><img src="media/nightfall/patrol.jpg" alt="" width="920" height="277" loading="lazy"></div>
+        <div class="flight-copy">
+          <small>飞行体验 · PATROL <span class="lang-tag">EN UI</span></small>
+          <h2>换个角度看琥珀湖</h2>
+          <p>从驾驶舱出发，掠过刚才开车经过的湖岸。</p>
+          <button id="playPatrol" type="button">开始试玩 <span aria-hidden="true">↗</span></button>
+          <a href="#guide" id="openGuideLink">飞行指南</a>
+        </div>
+      </div>
+      <div class="gameSlot" id="gameSlot"></div>
+      <div class="bar" hidden="" id="gameBar">
+        <span>鼠标转向 · 长按加速 · 空格换视角 · F 发射</span>
+        <div><button hidden="" id="expandPatrol" type="button">全屏</button> <button id="closePatrol" type="button">退出试玩</button></div>
+      </div>
+    </section>
+
+    <details class="patrol-details" id="guide">
+      <summary>Patrol 飞行指南、开发手记与试飞验证</summary>
+      <div class="patrol-details-body">
+        <div class="patrol-sub">
+          <div class="eyebrow" lang="en">FLIGHT GUIDE</div>
+          <h3>选一条航线</h3>
+          <p>第一次玩可以先选 Free Flight 熟悉转向。准备好以后，从 Modes 切换挑战。</p>
+          <div class="gallery">
+            <figure>
+              <img alt="绕湖模式实机画面：下一座航标、计时和湖岸小地图" loading="lazy" src="media/nightfall/patrol-circuit.webp"/>
+              <figcaption><strong>绕湖计时 · Lake Circuit</strong>沿金色航标飞回起点。结算页会列出八段用时，再飞一圈时可以追赶自己的最佳轨迹。</figcaption>
+            </figure>
+            <figure>
+              <img alt="空战实机画面：敌机进入绿色锁定框" loading="lazy" src="media/nightfall/patrol-duel.webp"/>
+              <figcaption><strong>空中对决 · Air Duel</strong>看到绿色 LOCK 时按 F 发射。遇到来袭提示就单击翻滚，在三格护盾耗尽前逐一击落十架敌机。</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="log-grid">
+          <div class="patrol-sub" id="journal">
+            <div class="eyebrow" lang="en">DEVELOPMENT NOTES</div>
+            <h3>从巡航到对决</h3>
+            <dl class="notes">
+              <div><dt>先把飞行本身做出来</dt><dd>第一版让玩家在同一片湖区上空自由转向、加速和翻滚。按空格，能在追尾、驾驶舱和俯视视角之间切换。</dd></div>
+              <div><dt>让导弹有可以追逐的对手</dt><dd>我提出把敌机放进游戏，让它们能还击。最初一轮有三架，后来我把目标提高到十架，保留逐架交手的节奏。</dd></div>
+              <div><dt>给喜欢看风景的玩家一个目标</dt><dd>我也选了绕湖计时。现在航标把湖湾和山脊串成一圈，分段成绩能告诉玩家下一次值得在哪一段试试不同的飞法。</dd></div>
+            </dl>
+          </div>
+          <div class="patrol-sub patrol-proof-card" id="proof">
+            <div class="eyebrow" lang="en">TEST FLIGHTS</div>
+            <h3>飞行验证</h3>
+            <p>下面两项来自桌面浏览器自动化试飞。</p>
+            <div class="proof">
+              <div><b>1:47.31</b><span>依次经过 8 个航标并完赛</span></div>
+              <div><b>10 / 10</b><span>逐架击落并进入胜利结算</span></div>
+            </div>
+            <p>测试从网页里的「开始试玩」进入，检查了成绩记录、重开挑战、切回自由飞行和退出试玩。</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <section class="about-section reveal" id="about-me" aria-labelledby="aboutTitle">
+      <div class="about-grid">
+        <div class="about-bio">
+          <div class="eyebrow" lang="en">ABOUT &amp; CONTACT</div>
+          <h2 id="aboutTitle">关于我与联系方式</h2>
+          <p>我是 Mingxuan，目前就读于西交利物浦大学（XJTLU）大数据专业。我喜欢把抽象的数据分析和网络协议变成可以亲手点开、拖动、甚至开着车去探索的网页实验。</p>
+          <p>如果你对这里的项目感兴趣，或者有实习、科研与合作交流的机会，欢迎随时通过邮件或 GitHub 联系我。</p>
+          <div class="contact-row">
+            <a class="contact-pill primary" href="mailto:Mingxuan.Zhang24@student.xjtlu.edu.cn">发送邮件 ↗</a>
+            <a class="contact-pill" href="https://github.com/Xuan0809999">GitHub 主页 ↗</a>
+          </div>
+        </div>
+        <div class="skills-panel" id="author">
+          <h3>常用技术与方向</h3>
+          <div class="skill-tags">
+            <span>Python / 数据分析</span>
+            <span>生物信息 / 基因表达分析</span>
+            <span>Streamlit / Plotly</span>
+            <span>数据可视化</span>
+            <span>HTML / CSS / JavaScript</span>
+            <span>Canvas 2D &amp; WebGL2</span>
+            <span>计算机网络 (TCP/UDP/HTTP)</span>
+            <span>Playwright 自动化验证</span>
+          </div>
+          <div class="credits-box">
+            <p><strong>项目分工与技术说明：</strong>本作品集在构思、交互实验选题、挑战目标设定与验收测试上由我主导，AI 协助编写部分代码、绘制场景资源并完成自动化检查。琥珀湖驾驶与飞行场景分别使用 WebGL2 与 Canvas 2D 绘制，全站无外部框架依赖。</p>
+            <details class="ref">
+              <summary>参考的作品集</summary>
+              <p><a href="https://ashamblin05.github.io/">Aedan Shamblin</a> 的项目附件、<a href="https://vinhhaportfolio.com/">Vinh Ha</a> 的设计迭代、<a href="https://rashmee-g.github.io/">Rashmee Gade</a> 的分工说明，以及 <a href="https://adequin.github.io/index.html">Andy Dequin</a> 用图片引入作品的方式，为本页提供了参考。</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="lake-foot">
+  <div class="container">
+    <span>Mingxuan · 湖畔实验室</span>
+    <div class="foot-links">
+      <a href="mailto:Mingxuan.Zhang24@student.xjtlu.edu.cn">Mingxuan.Zhang24@student.xjtlu.edu.cn</a>
+      <a href="https://github.com/Xuan0809999">GitHub ↗</a>
+    </div>
+  </div>
+</footer>
+
 <script>
-(()=>{const el=id=>document.getElementById(id),project=el('patrol'),cover=el('patrolCover'),slot=el('gameSlot'),bar=el('gameBar'),expand=el('expandPatrol');
+(()=>{const el=id=>document.getElementById(id),project=el('patrol'),cover=el('patrolCover'),slot=el('gameSlot'),bar=el('gameBar'),expand=el('expandPatrol'),guide=el('guide'),guideLink=el('openGuideLink');
+if(guideLink&&guide){guideLink.addEventListener('click',()=>{guide.open=true})}
 el('playPatrol').onclick=()=>{if(slot.firstChild)return;const frame=document.createElement('iframe');frame.title='Patrol 琥珀湖飞行游戏';frame.allowFullscreen=true;
 frame.src='games/patrol.html';slot.appendChild(frame);
 cover.hidden=true;bar.hidden=false;project.scrollIntoView({block:"start"});expand.hidden=!project.requestFullscreen;frame.focus()};
 el('closePatrol').onclick=()=>{if(document.fullscreenElement===project)document.exitFullscreen().catch(()=>{});slot.replaceChildren();bar.hidden=true;cover.hidden=false;el('playPatrol').focus()};
 expand.onclick=()=>{const task=document.fullscreenElement===project?document.exitFullscreen():project.requestFullscreen();if(task)task.catch(()=>{expand.hidden=true})};
 document.addEventListener('fullscreenchange',()=>{expand.textContent=document.fullscreenElement===project?'退出全屏':'全屏'})})();
-</script><script>
+</script>
+<script>
 (()=>{
 'use strict';
 const el=id=>document.getElementById('second'+id);
@@ -145,18 +341,18 @@ function finish(focusSave){
 function draw(canvas,w,h,dpr,exported){
  const ctx=canvas.getContext('2d');
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
- ctx.fillStyle='#fcfbf3';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#131a20';ctx.fillRect(0,0,w,h);
  const m=stats(),peak=Math.max(50,...m.diffs.map(Math.abs));
  const unit=10**Math.floor(Math.log10(peak)),bound=Math.ceil(peak/unit)*unit;
  const left=w<450?53:76,right=w-20,top=exported?95:42,bottom=h-34;
  const xpos=i=>left+(right-left)*i/(rounds-1),ypos=d=>top+(1-d/bound)*(bottom-top)/2;
- ctx.font='bold '+(exported?28:15)+'px "Lake Sans",sans-serif';ctx.fillStyle='#223b31';
+ ctx.font='bold '+(exported?28:15)+'px "Lake Sans",sans-serif';ctx.fillStyle='#f4f0e6';
  ctx.fillText(exported?targetLabel()+'挑战 · 十轮成绩':'与 '+targetLabel()+' 的差距（毫秒）',16,exported?39:24);
- if(exported){ctx.font='17px "Lake Sans",sans-serif';ctx.fillText('平均 '+formatSeconds(m.mean)+'   ·   平均误差幅度 '+m.mae+' 毫秒   ·   偏早 '+m.early+' 轮 / 偏晚 '+m.late+' 轮',16,69)}
+ if(exported){ctx.font='17px "Lake Sans",sans-serif';ctx.fillStyle='#bdc7c9';ctx.fillText('平均 '+formatSeconds(m.mean)+'   ·   平均误差幅度 '+m.mae+' 毫秒   ·   偏早 '+m.early+' 轮 / 偏晚 '+m.late+' 轮',16,69)}
  ctx.font='12px "Lake Sans",sans-serif';ctx.textAlign='right';
- for(const n of [bound,0,-bound]){const y=ypos(n);ctx.strokeStyle=n===0?'#7c8a70':'#d3d7c5';ctx.lineWidth=n===0?1.5:1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#44564c';ctx.fillText((n>0?'+':'')+n,left-6,y+4)}
- ctx.strokeStyle='#486854';ctx.lineWidth=2.3;ctx.beginPath();m.diffs.forEach((d,i)=>i?ctx.lineTo(xpos(i),ypos(d)):ctx.moveTo(xpos(i),ypos(d)));ctx.stroke();ctx.textAlign='center';
- m.diffs.forEach((d,i)=>{ctx.beginPath();ctx.arc(xpos(i),ypos(d),4.2,0,2*Math.PI);ctx.fillStyle=d>0?'#a35632':'#375e52';ctx.fill();ctx.fillStyle='#44564c';ctx.fillText(String(i+1),xpos(i),h-12)});
+ for(const n of [bound,0,-bound]){const y=ypos(n);ctx.strokeStyle=n===0?'#6d7c86':'#2c3640';ctx.lineWidth=n===0?1.5:1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#9eb0b5';ctx.fillText((n>0?'+':'')+n,left-6,y+4)}
+ ctx.strokeStyle='#7cc7ab';ctx.lineWidth=2.3;ctx.beginPath();m.diffs.forEach((d,i)=>i?ctx.lineTo(xpos(i),ypos(d)):ctx.moveTo(xpos(i),ypos(d)));ctx.stroke();ctx.textAlign='center';
+ m.diffs.forEach((d,i)=>{ctx.beginPath();ctx.arc(xpos(i),ypos(d),4.5,0,2*Math.PI);ctx.fillStyle=d>0?'#e8ad7d':'#7cc7ab';ctx.fill();ctx.fillStyle='#9eb0b5';ctx.fillText(String(i+1),xpos(i),h-12)});
  ctx.textAlign='left';ctx.fillText('轮次',8,h-12);
 }
 function paintScreen(){if(el('Result').hidden)return;draw(el('Chart'),Math.max(230,Math.floor(el('Result').clientWidth)-2),230,Math.min(window.devicePixelRatio||1,2),false)}
@@ -175,5 +371,22 @@ el('Again').addEventListener('click',()=>{
 });
 showGroup();
 })();
-
-</script><script src="labs/gallery.js?v=folio2"></script></body></html>
+</script>
+<script src="labs/gallery.js?v=folio2"></script>
+<script>
+(()=>{
+  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const items=[...document.querySelectorAll('.reveal')];
+  if(!items.length)return;
+  document.documentElement.classList.add('reveal-ready');
+  const vh=window.innerHeight||900;
+  const io=new IntersectionObserver(entries=>{
+    for(const e of entries){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}
+  },{threshold:0.06,rootMargin:'0px 0px -24px 0px'});
+  for(const el of items){
+    if(el.getBoundingClientRect().top<vh*0.95){el.classList.add('in')}else{io.observe(el)}
+  }
+})();
+</script>
+</body>
+</html>
