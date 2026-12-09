@@ -46,6 +46,12 @@
   .ctrl-item output{color:var(--copper);font:700 14px/1 ui-monospace,Consolas,monospace;min-width:36px}
   .ctrl-item input[type=range]{accent-color:var(--copper);cursor:pointer;width:130px}
   .ctrl-item select{background:var(--deep);color:var(--ivory);border:1px solid #48545e;border-radius:5px;padding:5px 10px;font:inherit;font-size:13px}
+  .ctrl-group{min-width:0;flex:1}
+  .ctrl-item{max-width:100%;min-width:0}
+  .ctrl-item select{max-width:100%;min-width:0}
+  #geneSearch{width:260px;max-width:100%;background:var(--deep);color:var(--ivory);border:1px solid #48545e;border-radius:5px;padding:7px 10px;font:13px system-ui,"Microsoft YaHei",sans-serif}
+  #geneSearch::placeholder{color:var(--silver)}
+  .ctrl-group :focus-visible,.ora-dirs button:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
   .count-pills{display:flex;flex-wrap:wrap;gap:8px}
   .pill-stat{padding:4px 10px;border-radius:999px;font:650 12px/1.4 ui-monospace,Consolas,monospace;background:var(--deep);border:1px solid #323d46}
   .pill-stat.up{color:#fb7185;border-color:#7f1d1d}
@@ -59,6 +65,15 @@
   .canvas-wrap{position:relative;width:100%}
   canvas{display:block;width:100%;height:320px;border-radius:5px;background:#0d1317}
   .tooltip{position:absolute;pointer-events:none;background:rgba(16,22,27,.95);border:1px solid var(--copper);color:var(--ivory);padding:7px 10px;border-radius:5px;font-size:12px;line-height:1.45;white-space:nowrap;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .tooltip{white-space:pre-line;overflow-wrap:anywhere;width:max-content;max-width:min(340px,100%)}
+  .ora-card{margin-top:18px}
+  .ora-dirs{display:flex;flex-wrap:wrap;gap:6px}
+  .ora-dirs button{padding:5px 12px;border:1px solid #48545e;border-radius:999px;background:var(--deep);color:var(--silver);font:inherit;font-size:12px;cursor:pointer}
+  .ora-dirs button:hover{border-color:var(--copper);color:var(--ivory)}
+  .ora-dirs button.active{background:var(--copper);border-color:var(--copper);color:var(--night)}
+  .ora-card .canvas-wrap{overflow-x:auto}
+  #oraCanvas{min-width:760px;height:380px}
+  .ora-note{margin:10px 0 0;color:var(--silver);font-size:12px}
   .gene-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
   .g-metric{background:#161e24;border:1px solid #2b363f;border-radius:5px;padding:8px 10px}
   .g-metric small{display:block;color:var(--silver);font-size:11px}
@@ -117,7 +132,7 @@
   <section class="gs-section" aria-labelledby="labTitle">
     <div class="gs-head">
       <div>
-        <h2 id="labTitle">在线交互微型体验台（24 样本 · 225 保留基因）</h2>
+        <h2 id="labTitle">在线交互微型体验台</h2>
         <p>直接拖动阈值观察火山图显著性变化；点击任意基因点或下拉切换，实时查看单基因分组分布。</p>
       </div>
       <span id="statusText" class="badge">正在加载表达矩阵结果…</span>
@@ -126,6 +141,10 @@
     <div class="gs-panel">
       <div class="controls-bar">
         <div class="ctrl-group">
+          <label class="ctrl-item">
+            <span>科研队列</span>
+            <select id="scenarioSelect" aria-label="选择科研队列场景"></select>
+          </label>
           <label class="ctrl-item">
             <span>|log₂ FC| 阈值</span>
             <input id="lfcRange" type="range" min="0" max="2.5" step="0.25" value="1">
@@ -140,6 +159,7 @@
               <option value="0.1">0.10</option>
             </select>
           </label>
+          <input id="geneSearch" type="search" placeholder="搜索基因，如 STAT1 / HIF1A" aria-label="按基因名搜索">
         </div>
         <div class="count-pills" aria-live="polite">
           <span class="pill-stat up" id="upCount">↑ Up —</span>
@@ -174,9 +194,25 @@
           <div class="gene-metrics">
             <div class="g-metric"><small>log₂ Fold Change</small><strong id="mLfc">—</strong></div>
             <div class="g-metric"><small>BH-FDR</small><strong id="mFdr">—</strong></div>
-            <div class="g-metric"><small>Control / Treatment 均值</small><strong id="mMeans">—</strong></div>
+            <div class="g-metric"><small id="mMeansLabel">分组均值</small><strong id="mMeans">—</strong></div>
           </div>
         </div>
+      </div>
+      <div class="chart-card ora-card">
+        <div class="chart-top">
+          <h3>通路富集气泡图 (ORA · BH-FDR)</h3>
+          <span id="oraLib" style="font-size:12px;color:var(--silver)"></span>
+          <div class="ora-dirs" role="group" aria-label="通路富集方向">
+            <button type="button" data-ora="all" class="active" aria-pressed="true">全部</button>
+            <button type="button" data-ora="up" aria-pressed="false">仅上调</button>
+            <button type="button" data-ora="down" aria-pressed="false">仅下调</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" tabindex="0" role="region" aria-label="通路富集图表，窄屏可横向滚动">
+          <canvas id="oraCanvas" role="img" aria-label="通路富集分析气泡图"></canvas>
+          <div id="oraTip" class="tooltip" hidden></div>
+        </div>
+        <p class="ora-note">点大小表示重叠基因数，颜色表示 −log10 BH-FDR；悬停查看通路与基因。窄屏可横向滚动。ORA 使用预计算结果，火山图阈值不重算富集。</p>
       </div>
     </div>
   </section>
@@ -244,23 +280,66 @@
 <script>
 (() => {
   'use strict';
+
   const el = id => document.getElementById(id);
-  const vCanvas = el('volcanoCanvas'), bCanvas = el('boxCanvas');
-  const vTip = el('volcanoTip'), bTip = el('boxTip');
-  const lfcRange = el('lfcRange'), lfcOut = el('lfcOut'), fdrSelect = el('fdrSelect'), geneSelect = el('geneSelect');
-  let DATA = null, selectedGene = null, vPoints = [], bPoints = [];
+  const vCanvas = el('volcanoCanvas'), bCanvas = el('boxCanvas'), oCanvas = el('oraCanvas');
+  const vTip = el('volcanoTip'), bTip = el('boxTip'), oraTip = el('oraTip');
+  const lfcRange = el('lfcRange'), lfcOut = el('lfcOut'), fdrSelect = el('fdrSelect');
+  const scenarioSelect = el('scenarioSelect'), geneSelect = el('geneSelect'), geneSearch = el('geneSearch');
+  const oraButtons = Array.from(document.querySelectorAll('.ora-dirs button[data-ora]'));
+  let json = null, ACTIVE = null, selectedGene = null, oraDir = 'all';
+  let vPoints = [], bPoints = [], oPoints = [];
+
+  function esc(str) {
+    const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(str == null ? '' : str).replace(/[&<>"']/g, char => entities[char]);
+  }
+
+  const hasProfile = name => ACTIVE && Object.prototype.hasOwnProperty.call(ACTIVE.top_profiles, name);
+  const searchQuery = () => geneSearch.value.trim().toLowerCase();
 
   function fitCanvas(canvas) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(260, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.round(w * dpr), height = Math.round(h * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#0d1317';
+    ctx.fillRect(0, 0, w, h);
     return { ctx, w, h };
+  }
+
+  function centeredMessage(ctx, text, w, h) {
+    ctx.font = '14px system-ui,"Microsoft YaHei",sans-serif';
+    ctx.fillStyle = '#bdc7c9';
+    ctx.textAlign = 'center';
+    const lines = [];
+    let line = '';
+    for (const char of text) {
+      if (line && ctx.measureText(line + char).width > Math.max(40, w - 32)) {
+        lines.push(line);
+        line = '';
+      }
+      line += char;
+    }
+    if (line) lines.push(line);
+    lines.forEach((value, i) => ctx.fillText(value, w / 2, h / 2 + (i - (lines.length - 1) / 2) * 22));
+  }
+
+  function fitLabel(ctx, text, width) {
+    const chars = Array.from(String(text));
+    if (ctx.measureText(chars.join('')).width <= width) return chars.join('');
+    while (chars.length && ctx.measureText(chars.join('') + '…').width > width) chars.pop();
+    return chars.join('') + '…';
   }
 
   function classify(lfc, fdr, minLfc, alpha) {
@@ -270,29 +349,26 @@
   }
 
   function drawVolcano() {
-    if (!DATA) return;
-    const minLfc = parseFloat(lfcRange.value), alpha = parseFloat(fdrSelect.value);
+    if (!ACTIVE) return;
+    vTip.hidden = true;
+    vCanvas.style.cursor = 'default';
+    vPoints = [];
+    const query = searchQuery();
+    const minLfc = Number(lfcRange.value), alpha = Number(fdrSelect.value);
     lfcOut.textContent = minLfc.toFixed(2);
     const { ctx, w, h } = fitCanvas(vCanvas);
-    ctx.fillStyle = '#0d1317';
-    ctx.fillRect(0, 0, w, h);
-
     const pad = { l: 48, r: 18, t: 20, b: 38 };
-    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-    const maxAbsX = Math.max(3.2, ...DATA.genes.map(g => Math.abs(g[1])));
-    const maxY = Math.max(4, ...DATA.genes.map(g => g[3])) * 1.08;
-    const xp = x => pad.l + ((x + maxAbsX) / (2 * maxAbsX)) * pw;
+    const pw = Math.max(1, w - pad.l - pad.r), ph = Math.max(1, h - pad.t - pad.b);
+    const maxAbsX = ACTIVE.genes.reduce((max, row) => Math.max(max, Math.abs(row[1])), 3.2);
+    const maxY = ACTIVE.genes.reduce((max, row) => Math.max(max, row[3]), 4) * 1.08;
+    const xp = x => pad.l + (x + maxAbsX) / (2 * maxAbsX) * pw;
     const yp = y => pad.t + (1 - y / maxY) * ph;
 
-    // Grid
     ctx.strokeStyle = '#1d2730';
-    ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
-      const gy = pad.t + (ph * i) / 4;
-      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+      const y = pad.t + ph * i / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     }
-
-    // Threshold dashed lines
     ctx.save();
     ctx.setLineDash([5, 4]);
     ctx.strokeStyle = '#64748b';
@@ -300,233 +376,376 @@
     if (yCut >= pad.t && yCut <= h - pad.b) {
       ctx.beginPath(); ctx.moveTo(pad.l, yCut); ctx.lineTo(w - pad.r, yCut); ctx.stroke();
     }
-    for (const lx of new Set([-minLfc, minLfc])) {
-      const xc = xp(lx);
-      ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, h - pad.b); ctx.stroke();
+    for (const cutoff of new Set([-minLfc, minLfc])) {
+      ctx.beginPath(); ctx.moveTo(xp(cutoff), pad.t); ctx.lineTo(xp(cutoff), h - pad.b); ctx.stroke();
     }
     ctx.restore();
 
-    let up = 0, down = 0, ns = 0;
-    vPoints = [];
+    const counts = { Up: 0, Down: 0, NS: 0 };
     const order = { NS: 0, Down: 1, Up: 2 };
-    const classified = DATA.genes.map(g => ({ raw: g, status: classify(g[1], g[2], minLfc, alpha) }))
-      .sort((a, b) => order[a.status] - order[b.status]);
+    const points = ACTIVE.genes.map(row => ({
+      row,
+      status: classify(row[1], row[2], minLfc, alpha),
+      match: query !== '' && row[0].toLowerCase().includes(query)
+    })).sort((a, b) => Number(a.match) - Number(b.match) || order[a.status] - order[b.status]);
 
-    for (const item of classified) {
-      const [name, lfc, fdr, negLog] = item.raw;
-      if (item.status === 'Up') up++;
-      else if (item.status === 'Down') down++;
-      else ns++;
-      const cx = xp(lfc), cy = yp(negLog);
-      const hasProfile = Object.prototype.hasOwnProperty.call(DATA.top_profiles, name);
-      const isSel = name === selectedGene;
-      ctx.beginPath();
-      ctx.arc(cx, cy, isSel ? 6 : 3.6, 0, Math.PI * 2);
-      ctx.fillStyle = item.status === 'Up' ? 'rgba(244,63,94,0.85)' : item.status === 'Down' ? 'rgba(96,165,250,0.85)' : 'rgba(148,163,184,0.45)';
-      ctx.fill();
-      if (isSel) {
-        ctx.lineWidth = 2;
+    for (const item of points) {
+      const [name, lfc, fdr, negLog] = item.row;
+      const x = xp(lfc), y = yp(negLog);
+      const radius = name === selectedGene ? 6 : item.match ? 4.5 : 3.6;
+      counts[item.status]++;
+      ctx.save();
+      ctx.globalAlpha = query && !item.match ? 0.25 : 1;
+      ctx.fillStyle = item.status === 'Up' ? '#f43f5e' : item.status === 'Down' ? '#60a5fa' : '#94a3b8';
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+      if (name === selectedGene && !item.match) {
         ctx.strokeStyle = '#e8ad7d';
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
-      vPoints.push({ name, lfc, fdr, negLog, status: item.status, x: cx, y: cy, hasProfile });
+      ctx.restore();
+      vPoints.push({ name, lfc, fdr, x, y, radius, match: item.match, status: item.status, hasProfile: hasProfile(name) });
     }
+    // Draw search rings last so other dots cannot cover their edges.
+    ctx.strokeStyle = '#e8ad7d';
+    ctx.lineWidth = 2;
+    vPoints.filter(point => point.match).forEach(point => {
+      ctx.beginPath(); ctx.arc(point.x, point.y, point.radius + 3, 0, Math.PI * 2); ctx.stroke();
+    });
+    el('upCount').textContent = '↑ Up ' + counts.Up;
+    el('downCount').textContent = '↓ Down ' + counts.Down;
+    el('nsCount').textContent = 'NS ' + counts.NS;
 
-    el('upCount').textContent = `↑ Up ${up}`;
-    el('downCount').textContent = `↓ Down ${down}`;
-    el('nsCount').textContent = `NS ${ns}`;
-
-    // Axes labels
     ctx.fillStyle = '#9eb0b5';
     ctx.font = '11px ui-monospace,Consolas,monospace';
     ctx.textAlign = 'center';
-    for (const tx of [-2, -1, 0, 1, 2]) {
-      const x = xp(tx);
-      ctx.fillText(String(tx), x, h - 20);
-    }
+    [-2, -1, 0, 1, 2].forEach(value => ctx.fillText(String(value), xp(value), h - 20));
     ctx.fillText('log2 fold change', pad.l + pw / 2, h - 5);
     ctx.textAlign = 'right';
     for (let i = 0; i <= 4; i++) {
-      const val = (maxY * (4 - i)) / 4;
-      ctx.fillText(val.toFixed(0), pad.l - 7, pad.t + (ph * i) / 4 + 4);
+      ctx.fillText((maxY * (4 - i) / 4).toFixed(0), pad.l - 7, pad.t + ph * i / 4 + 4);
     }
     ctx.save();
-    ctx.translate(13, pad.t + ph / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.textAlign = 'center';
-    ctx.fillText('-log10(FDR)', 0, 0);
+    ctx.translate(13, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.fillText('-log10(FDR)', 0, 0);
     ctx.restore();
   }
 
   function quantile(sorted, p) {
-    const pos = (sorted.length - 1) * p;
-    const base = Math.floor(pos), rest = pos - base;
-    return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+    const position = (sorted.length - 1) * p, base = Math.floor(position);
+    return sorted[base] + (position - base) * (sorted[Math.min(base + 1, sorted.length - 1)] - sorted[base]);
   }
 
   function drawBoxplot() {
-    if (!DATA || !selectedGene || !DATA.top_profiles[selectedGene]) return;
-    const vals = DATA.top_profiles[selectedGene];
-    const row = DATA.genes.find(g => g[0] === selectedGene);
+    if (!ACTIVE) return;
+    bTip.hidden = true;
+    bPoints = [];
+    const { ctx, w, h } = fitCanvas(bCanvas);
+    ['mLfc', 'mFdr', 'mMeans'].forEach(id => { el(id).textContent = '—'; });
+    const values = hasProfile(selectedGene) ? ACTIVE.top_profiles[selectedGene] : [];
+    const finiteValues = values.filter(Number.isFinite);
+    if (!finiteValues.length) {
+      centeredMessage(ctx, '当前场景暂无可用的基因表达分布', w, h);
+      return;
+    }
+    const row = ACTIVE.genes.find(gene => gene[0] === selectedGene);
     if (row) {
       el('mLfc').textContent = (row[1] >= 0 ? '+' : '') + row[1].toFixed(3);
       el('mFdr').textContent = row[2].toExponential(2);
-      el('mMeans').textContent = `${row[4].toFixed(1)} / ${row[5].toFixed(1)}`;
+      el('mMeans').textContent = row[4].toFixed(1) + ' / ' + row[5].toFixed(1);
     }
-    const { ctx, w, h } = fitCanvas(bCanvas);
-    ctx.fillStyle = '#0d1317';
-    ctx.fillRect(0, 0, w, h);
-
     const pad = { l: 50, r: 20, t: 24, b: 38 };
-    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-    const minV = Math.min(...vals), maxV = Math.max(...vals);
-    const span = Math.max(0.5, maxV - minV);
-    const lo = minV - span * 0.12, hi = maxV + span * 0.12;
-    const yp = v => pad.t + (1 - (v - lo) / (hi - lo)) * ph;
+    const pw = Math.max(1, w - pad.l - pad.r), ph = Math.max(1, h - pad.t - pad.b);
+    const minV = finiteValues.reduce((min, value) => Math.min(min, value), Infinity);
+    const maxV = finiteValues.reduce((max, value) => Math.max(max, value), -Infinity);
+    const span = Math.max(0.5, maxV - minV), lo = minV - span * 0.12, hi = maxV + span * 0.12;
+    const yp = value => pad.t + (1 - (value - lo) / (hi - lo)) * ph;
 
     ctx.strokeStyle = '#1d2730';
-    ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
-      const gy = pad.t + (ph * i) / 4;
-      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+      const y = pad.t + ph * i / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     }
-
-    const groups = ['Control', 'Treatment'];
-    const colors = { Control: '#7cc7ab', Treatment: '#60a5fa' };
-    bPoints = [];
-    groups.forEach((grp, gi) => {
-      const cx = pad.l + pw * (gi === 0 ? 0.30 : 0.70);
-      const boxW = Math.min(72, pw * 0.22);
-      const items = [];
-      DATA.sample_groups.forEach((s, si) => { if (s.g === grp) items.push({ id: s.id, v: vals[si] }); });
-      const sorted = items.map(it => it.v).sort((a, b) => a - b);
-      const q1 = quantile(sorted, 0.25), med = quantile(sorted, 0.5), q3 = quantile(sorted, 0.75);
-      const mn = sorted[0], mx = sorted[sorted.length - 1];
-      const col = colors[grp];
-
-      // Whiskers
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(cx, yp(mx)); ctx.lineTo(cx, yp(q3));
-      ctx.moveTo(cx, yp(q1)); ctx.lineTo(cx, yp(mn));
-      ctx.moveTo(cx - boxW * 0.28, yp(mx)); ctx.lineTo(cx + boxW * 0.28, yp(mx));
-      ctx.moveTo(cx - boxW * 0.28, yp(mn)); ctx.lineTo(cx + boxW * 0.28, yp(mn));
-      ctx.stroke();
-
-      // Box
-      ctx.fillStyle = gi === 0 ? 'rgba(124,199,171,0.18)' : 'rgba(96,165,250,0.18)';
-      ctx.fillRect(cx - boxW / 2, yp(q3), boxW, Math.max(2, yp(q1) - yp(q3)));
-      ctx.strokeRect(cx - boxW / 2, yp(q3), boxW, Math.max(2, yp(q1) - yp(q3)));
-
-      // Median
-      ctx.beginPath();
-      ctx.moveTo(cx - boxW / 2, yp(med));
-      ctx.lineTo(cx + boxW / 2, yp(med));
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-
-      // Sample points
-      items.forEach((it, idx) => {
-        const jitter = ((idx % 5) - 2) * (boxW * 0.14);
-        const px = cx + jitter, py = yp(it.v);
-        ctx.beginPath();
-        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.fill();
-        bPoints.push({ id: it.id, g: grp, v: it.v, x: px, y: py });
-      });
-
+    const groups = [ACTIVE.reference, ACTIVE.comparison];
+    const colors = ['#7cc7ab', '#e8ad7d'];
+    groups.forEach((group, gi) => {
+      const cx = pad.l + pw * (gi === 0 ? 0.30 : 0.70), boxW = Math.min(72, pw * 0.22);
+      const items = ACTIVE.sample_groups.reduce((result, sample, index) => {
+        if (sample.g === group && Number.isFinite(values[index])) result.push({ id: sample.id, v: values[index] });
+        return result;
+      }, []);
       ctx.fillStyle = '#dce3e2';
       ctx.font = '12px system-ui,"Microsoft YaHei",sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`${grp} (n=${items.length})`, cx, h - 12);
+      ctx.fillText(fitLabel(ctx, group + ' (n=' + items.length + ')', pw * 0.46), cx, h - 12);
+      if (!items.length) return;
+      const sorted = items.map(item => item.v).sort((a, b) => a - b);
+      const q1 = quantile(sorted, 0.25), median = quantile(sorted, 0.5), q3 = quantile(sorted, 0.75);
+      const min = sorted[0], max = sorted[sorted.length - 1];
+      ctx.strokeStyle = colors[gi]; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, yp(max)); ctx.lineTo(cx, yp(q3));
+      ctx.moveTo(cx, yp(q1)); ctx.lineTo(cx, yp(min));
+      ctx.moveTo(cx - boxW * 0.28, yp(max)); ctx.lineTo(cx + boxW * 0.28, yp(max));
+      ctx.moveTo(cx - boxW * 0.28, yp(min)); ctx.lineTo(cx + boxW * 0.28, yp(min));
+      ctx.stroke();
+      ctx.fillStyle = gi === 0 ? 'rgba(124,199,171,0.18)' : 'rgba(232,173,125,0.18)';
+      ctx.fillRect(cx - boxW / 2, yp(q3), boxW, Math.max(2, yp(q1) - yp(q3)));
+      ctx.strokeRect(cx - boxW / 2, yp(q3), boxW, Math.max(2, yp(q1) - yp(q3)));
+      ctx.beginPath(); ctx.moveTo(cx - boxW / 2, yp(median)); ctx.lineTo(cx + boxW / 2, yp(median));
+      ctx.lineWidth = 2.4; ctx.stroke();
+      items.forEach((item, index) => {
+        const x = cx + ((index % 5) - 2) * boxW * 0.14, y = yp(item.v);
+        ctx.fillStyle = colors[gi];
+        ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
+        bPoints.push({ id: item.id, g: group, v: item.v, x, y });
+      });
     });
 
     ctx.fillStyle = '#9eb0b5';
     ctx.font = '11px ui-monospace,Consolas,monospace';
     ctx.textAlign = 'right';
     for (let i = 0; i <= 4; i++) {
-      const val = hi - ((hi - lo) * i) / 4;
-      ctx.fillText(val.toFixed(1), pad.l - 7, pad.t + (ph * i) / 4 + 4);
+      ctx.fillText((hi - (hi - lo) * i / 4).toFixed(1), pad.l - 7, pad.t + ph * i / 4 + 4);
     }
     ctx.save();
-    ctx.translate(13, pad.t + ph / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.textAlign = 'center';
-    ctx.fillText('log2(expr + 1)', 0, 0);
+    ctx.translate(13, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.fillText('log2(expr + 1)', 0, 0);
     ctx.restore();
   }
 
-  function nearest(points, mx, my, maxDist) {
-    let best = null, dBest = maxDist * maxDist;
-    for (const p of points) {
-      const d = (p.x - mx) ** 2 + (p.y - my) ** 2;
-      if (d <= dBest) { dBest = d; best = p; }
-    }
-    return best;
+  function oraColor(t) {
+    const stops = [[124, 199, 171], [232, 173, 125], [244, 63, 94]];
+    const value = Math.max(0, Math.min(1, t)), index = value <= 0.5 ? 0 : 1;
+    const weight = index === 0 ? value * 2 : (value - 0.5) * 2;
+    return 'rgb(' + stops[index].map((start, i) =>
+      Math.round(start + (stops[index + 1][i] - start) * weight)).join(',') + ')';
   }
 
-  vCanvas.addEventListener('mousemove', e => {
-    const r = vCanvas.getBoundingClientRect();
-    const p = nearest(vPoints, e.clientX - r.left, e.clientY - r.top, 14);
-    if (!p) { vTip.hidden = true; vCanvas.style.cursor = 'default'; return; }
-    vCanvas.style.cursor = p.hasProfile ? 'pointer' : 'default';
-    vTip.innerHTML = `<b>${p.name}</b> (${p.status})<br>log2FC: ${p.lfc.toFixed(3)}<br>FDR: ${p.fdr.toExponential(2)}${p.hasProfile ? '<br><span style="color:#e8ad7d">点击查看右侧分布</span>' : ''}`;
-    vTip.style.left = Math.min(r.width - 155, Math.max(6, p.x + 10)) + 'px';
-    vTip.style.top = Math.max(6, p.y - 44) + 'px';
-    vTip.hidden = false;
-  });
-  vCanvas.addEventListener('mouseleave', () => { vTip.hidden = true; });
-  vCanvas.addEventListener('click', e => {
-    const r = vCanvas.getBoundingClientRect();
-    const p = nearest(vPoints, e.clientX - r.left, e.clientY - r.top, 16);
-    if (p && p.hasProfile) {
-      selectedGene = p.name;
-      geneSelect.value = selectedGene;
-      drawVolcano();
-      drawBoxplot();
+  function drawOra() {
+    if (!ACTIVE) return;
+    oraTip.hidden = true;
+    oPoints = [];
+    const { ctx, w, h } = fitCanvas(oCanvas);
+    // These precomputed rows are independent of the volcano's display thresholds.
+    const rows = ACTIVE.ora[oraDir] || [];
+    if (!rows.length) {
+      centeredMessage(ctx, '当前方向暂无通路富集结果，请切换方向或场景。', w, h);
+      return;
     }
-  });
+    const pad = { l: Math.min(220, w * 0.52), r: 24, t: 22, b: 100 };
+    const pw = Math.max(1, w - pad.l - pad.r), ph = Math.max(1, h - pad.t - pad.b);
+    const step = ph / rows.length, maxRadius = Math.max(2, Math.min(18, step * 0.38, pw / 10));
+    const minRadius = maxRadius * 0.35;
+    const maxOverlap = rows.reduce((max, row) => Math.max(max, row[1]), 1);
+    const maxRatio = rows.reduce((max, row) => Math.max(max, row[3]), 0.01) * 1.12;
+    const scores = rows.map(row => -Math.log10(Math.max(row[5], 1e-300)));
+    let minScore = scores.reduce((min, score) => Math.min(min, score), Infinity);
+    let maxScore = scores.reduce((max, score) => Math.max(max, score), -Infinity);
+    if (minScore === maxScore) {
+      minScore = 0;
+      maxScore = Math.max(1, maxScore);
+    }
+    const xp = ratio => pad.l + maxRadius + ratio / maxRatio * Math.max(1, pw - 2 * maxRadius);
+    ctx.font = '11px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= 4; i++) {
+      const ratio = maxRatio * i / 4, x = xp(ratio);
+      ctx.strokeStyle = '#1d2730';
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.fillStyle = '#9eb0b5'; ctx.fillText(ratio.toFixed(2), x, h - pad.b + 18);
+    }
+    rows.forEach((row, index) => {
+      const y = pad.t + step * (index + 0.5), x = xp(row[3]);
+      // Interpolate squared radii so bubble area encodes overlap.
+      const radius = Math.sqrt(minRadius * minRadius +
+        row[1] / maxOverlap * (maxRadius * maxRadius - minRadius * minRadius));
+      ctx.font = '12px system-ui,"Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#dce3e2';
+      ctx.fillText(fitLabel(ctx, row[0], pad.l - 16), pad.l - 12, y + 4);
+      ctx.fillStyle = oraColor((scores[index] - minScore) / (maxScore - minScore));
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#dce3e2'; ctx.lineWidth = 0.8; ctx.stroke();
+      oPoints.push({ row, x, y, radius });
+    });
+    ctx.font = '12px system-ui,"Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = '#9eb0b5';
+    ctx.fillText('Gene ratio（重叠基因比例）', pad.l + pw / 2, h - pad.b + 38);
+    const barWidth = Math.min(180, pw), barX = pad.l + (pw - barWidth) / 2, barY = h - 32;
+    const gradient = ctx.createLinearGradient(barX, 0, barX + barWidth, 0);
+    gradient.addColorStop(0, '#7cc7ab');
+    gradient.addColorStop(0.5, '#e8ad7d');
+    gradient.addColorStop(1, '#f43f5e');
+    ctx.fillStyle = gradient; ctx.fillRect(barX, barY, barWidth, 8);
+    ctx.fillStyle = '#9eb0b5'; ctx.fillText('-log10(FDR)', barX + barWidth / 2, barY - 8);
+    ctx.textAlign = 'left'; ctx.fillText(minScore.toFixed(1), barX, barY + 23);
+    ctx.textAlign = 'right'; ctx.fillText(maxScore.toFixed(1), barX + barWidth, barY + 23);
+    ctx.textAlign = 'left';
+    ctx.fillText(fitLabel(ctx, '气泡大小：重叠基因数', pad.l - 20), 12, barY + 8);
+  }
 
-  bCanvas.addEventListener('mousemove', e => {
-    const r = bCanvas.getBoundingClientRect();
-    const p = nearest(bPoints, e.clientX - r.left, e.clientY - r.top, 14);
-    if (!p) { bTip.hidden = true; return; }
-    bTip.innerHTML = `<b>${p.id}</b> · ${p.g}<br>log2(expr+1): ${p.v.toFixed(3)}`;
-    bTip.style.left = Math.min(r.width - 140, Math.max(6, p.x + 10)) + 'px';
-    bTip.style.top = Math.max(6, p.y - 36) + 'px';
-    bTip.hidden = false;
-  });
-  bCanvas.addEventListener('mouseleave', () => { bTip.hidden = true; });
+  function nearestPoint(canvas, points, event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    let nearest = null, distance = Infinity;
+    for (let i = points.length - 1; i >= 0; i--) {
+      const point = points[i], delta = Math.hypot(point.x - x, point.y - y);
+      if (delta <= Math.max(8, (point.radius || 4) + 3) && delta < distance) {
+        nearest = point;
+        distance = delta;
+      }
+    }
+    return nearest;
+  }
+
+  function showTip(tip, canvas, event, html) {
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const host = tip.offsetParent || canvas.parentElement;
+    const rect = host.getBoundingClientRect();
+    const x = event.clientX - rect.left - host.clientLeft + 12;
+    const y = event.clientY - rect.top - host.clientTop + 12;
+    tip.style.left = (host.scrollLeft + Math.max(8, Math.min(x, host.clientWidth - tip.offsetWidth - 8))) + 'px';
+    tip.style.top = (host.scrollTop + Math.max(8, Math.min(y, host.clientHeight - tip.offsetHeight - 8))) + 'px';
+  }
+
+  function matchedProfile(exact) {
+    const query = searchQuery();
+    if (!ACTIVE || !query) return null;
+    return Object.keys(ACTIVE.top_profiles).find(name =>
+      exact ? name.toLowerCase() === query : name.toLowerCase().includes(query)) || null;
+  }
+
+  function selectGene(name) {
+    if (!hasProfile(name)) return;
+    selectedGene = name;
+    geneSelect.value = name;
+    drawVolcano();
+    drawBoxplot();
+  }
+
+  function updateOraButtons() {
+    oraButtons.forEach(button => {
+      const active = button.dataset.ora === oraDir;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function activateScenario(key) {
+    if (!json || !Object.prototype.hasOwnProperty.call(json.scenarios, key)) return;
+    ACTIVE = json.scenarios[key];
+    scenarioSelect.value = key;
+    geneSelect.textContent = '';
+    const genes = Object.keys(ACTIVE.top_profiles);
+    genes.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      geneSelect.appendChild(option);
+    });
+    selectedGene = matchedProfile(true) || genes[0] || null;
+    geneSelect.value = selectedGene || '';
+    geneSelect.disabled = genes.length === 0;
+    const meta = ACTIVE.meta;
+    el('labTitle').textContent = '在线交互微型体验台（' + meta.samples + ' 样本 · ' + meta.genes_after + ' 保留基因）';
+    el('statusText').textContent = '已载入 ' + meta.genes_after + ' 基因 · ' + meta.samples +
+      ' 样本 · OOF AUC ' + meta.cv_oof_auc.toFixed(3) +
+      ' · 双检验 Jaccard ' + (meta.robustness_jaccard * 100).toFixed(0) + '%';
+    el('mMeansLabel').textContent = ACTIVE.reference + ' / ' + ACTIVE.comparison + ' 均值';
+    el('oraLib').textContent = '通路库：' + ACTIVE.pathway_library;
+    updateOraButtons();
+    drawVolcano();
+    drawBoxplot();
+    drawOra();
+  }
 
   lfcRange.addEventListener('input', drawVolcano);
   fdrSelect.addEventListener('change', drawVolcano);
-  geneSelect.addEventListener('change', () => {
-    selectedGene = geneSelect.value;
+  scenarioSelect.addEventListener('change', () => activateScenario(scenarioSelect.value));
+  geneSelect.addEventListener('change', () => selectGene(geneSelect.value));
+  geneSearch.addEventListener('input', () => {
+    const match = matchedProfile(true);
+    if (match) selectGene(match);
+    else drawVolcano();
+  });
+  geneSearch.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const match = matchedProfile(false);
+    if (match) selectGene(match);
+  });
+  oraButtons.forEach(button => button.addEventListener('click', () => {
+    const direction = button.dataset.ora;
+    if (!['all', 'up', 'down'].includes(direction)) return;
+    oraDir = direction;
+    updateOraButtons();
+    drawOra();
+  }));
+
+  vCanvas.addEventListener('mousemove', event => {
+    const point = nearestPoint(vCanvas, vPoints, event);
+    vCanvas.style.cursor = point && point.hasProfile ? 'pointer' : 'default';
+    if (!point) { vTip.hidden = true; return; }
+    showTip(vTip, vCanvas, event, '<strong>' + esc(point.name) + '</strong><br>log2FC: ' +
+      esc(point.lfc.toFixed(3)) + '<br>FDR: ' + esc(point.fdr.toExponential(2)) + '<br>' +
+      esc(point.status) + '<br>' + (point.hasProfile ? '点击查看表达分布' : '暂无该基因的表达分布'));
+  });
+  vCanvas.addEventListener('click', event => {
+    const point = nearestPoint(vCanvas, vPoints, event);
+    if (point && point.hasProfile) selectGene(point.name);
+  });
+  bCanvas.addEventListener('mousemove', event => {
+    const point = nearestPoint(bCanvas, bPoints, event);
+    if (!point) { bTip.hidden = true; return; }
+    showTip(bTip, bCanvas, event, '<strong>' + esc(point.id) + '</strong><br>' + esc(point.g) +
+      '<br>log2(expr + 1): ' + esc(point.v.toFixed(3)));
+  });
+  oCanvas.addEventListener('mousemove', event => {
+    const point = nearestPoint(oCanvas, oPoints, event);
+    if (!point) { oraTip.hidden = true; return; }
+    const row = point.row;
+    showTip(oraTip, oCanvas, event, '<strong>' + esc(row[0]) + '</strong><br>重叠基因 / 通路大小：' +
+      esc(row[1]) + ' / ' + esc(row[2]) + '<br>Gene ratio: ' + esc(row[3].toFixed(4)) +
+      '<br>Fold enrichment: ' + esc(row[4].toFixed(2)) + '<br>校正 p 值：' +
+      esc(row[5].toExponential(2)) + '<br>重叠基因：' + esc(row[6]));
+  });
+  [[vCanvas, vTip], [bCanvas, bTip], [oCanvas, oraTip]].forEach(([canvas, tip]) => {
+    canvas.addEventListener('mouseleave', () => {
+      tip.hidden = true;
+      canvas.style.cursor = 'default';
+    });
+  });
+  window.addEventListener('resize', () => {
     drawVolcano();
     drawBoxplot();
+    drawOra();
   });
-  window.addEventListener('resize', () => { drawVolcano(); drawBoxplot(); });
 
+  scenarioSelect.disabled = true;
+  updateOraButtons();
   fetch('gene-studio-data.json')
-    .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-    .then(json => {
-      DATA = json;
-      const topKeys = Object.keys(DATA.top_profiles);
-      topKeys.forEach(g => {
-        const opt = document.createElement('option');
-        opt.value = g; opt.textContent = g;
-        geneSelect.appendChild(opt);
-      });
-      selectedGene = topKeys[0];
-      geneSelect.value = selectedGene;
-      el('statusText').textContent = `已载入 ${DATA.meta.genes_after} 个保留基因 · ${DATA.meta.samples} 样本 · OOF AUC ${DATA.meta.cv_oof_auc.toFixed(3)}`;
-      drawVolcano();
-      drawBoxplot();
+    .then(response => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
     })
-    .catch(() => {
-      el('statusText').textContent = '数据加载失败，请通过本地服务器预览。';
+    .then(data => {
+      json = data;
+      const keys = json.scenario_order.filter(key => Object.prototype.hasOwnProperty.call(json.scenarios, key));
+      if (!keys.length) throw new Error('No scenarios available');
+      scenarioSelect.textContent = '';
+      keys.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = json.scenarios[k].label;
+        scenarioSelect.appendChild(opt);
+      });
+      activateScenario(keys[0]);
+      scenarioSelect.disabled = false;
+    })
+    .catch(error => {
+      el('statusText').textContent = '数据加载失败，请刷新页面重试。';
+      console.error('Gene Studio data load failed:', error);
     });
 })();
 </script>
