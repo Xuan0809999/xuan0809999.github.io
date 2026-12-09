@@ -19,16 +19,16 @@ body{background:#1a223a;color:#f3e4d0}
 .pin,.toast{background:#20293def;color:#f6e2c6;box-shadow:0 2px 8px #15172959}
 .pin::after{border-top-color:#20293d}.pin.active{background:#edc28f;color:#272c3b}.pin.active::after{border-top-color:#edc28f}
 button:focus-visible,select:focus-visible,a:focus-visible{outline-color:#ffd9a3}
-</style><link rel="stylesheet" href="cockpit.css"><link rel="stylesheet" href="../media/nightfall/type.css"></head><body>
+</style><link rel="stylesheet" href="cockpit.css?v=20261209c"><link rel="stylesheet" href="../media/nightfall/type.css"></head><body>
 <main class="scene" aria-label="琥珀湖三维驾驶场景"><canvas id="world" tabindex="0" aria-label="驾驶越野车自由探索三维琥珀湖"></canvas><canvas id="tyre-dust" aria-hidden="true"></canvas><div id="labels" aria-hidden="true"></div>
 <header class="header"><div class="identity panel"><a class="back" href="../" aria-label="返回作品集">‹</a><div><small>AMBER LAKE</small><h1>环湖自驾</h1></div></div>
-<div class="switches"><select id="nav" aria-label="选择目的地"><option value="">自由驾驶</option></select><button id="camera" title="切换镜头（C）">切到跟车</button><button id="mood-btn" type="button" aria-pressed="false" title="切换黄金日落 / 琥珀暮色">日落 · 昼</button><button id="help" aria-label="驾驶说明">操作</button></div></header>
+<div class="switches"><select id="nav" aria-label="选择目的地"><option value="">自由驾驶</option></select><button id="camera" title="切换镜头（C）">切到跟车</button><button id="mood-btn" type="button" aria-pressed="false" title="当前黄金日落；切换琥珀暮色（M）">日落 · 昼</button><button id="reset-props" type="button" title="复原全部道具并清零撞飞计数">复位道具</button><button id="firework-btn" type="button" title="放烟花（F）">🎆 放烟花</button><button id="photo-btn" type="button" title="拍照（P）">📷 拍照</button><button id="help" aria-label="驾驶说明">操作</button></div></header>
 <div class="station panel"><span id="loc" class="loc" role="status">湖畔公路</span><strong id="workName">自由驾驶</strong><a id="workLink" class="btn" target="_blank" rel="noopener" hidden>打开作品</a><a id="stationExtra" class="station-extra" hidden></a><div class="guide">方向键 / WASD 驾驶 · Shift 氮气加速 · 空格刹车 · H 喇叭 · 拖动环视</div></div>
-<div class="radar panel"><canvas id="minimap" width="180" height="138" aria-label="环湖路线和当前位置"></canvas><div class="gauges"><b><span id="speed" style="font:inherit;color:inherit">0</span> <span>km/h</span></b><span id="visited">已到 0 / 10 站</span><div class="boost-meter" aria-hidden="true"><div id="boost-bar" class="boost-bar"></div></div></div></div>
+<div class="radar panel"><canvas id="minimap" width="180" height="138" aria-label="环湖路线和当前位置"></canvas><div class="gauges"><b><span id="speed" style="font:inherit;color:inherit">0</span> <span>km/h</span></b><span id="prop-score" role="status" aria-live="polite">💥 撞飞 0/54</span><span id="stunt-score">⭐ 0 · 最高 0</span><span id="visited">已到 0 / 10 站</span><div class="boost-meter" aria-hidden="true"><div id="boost-bar" class="boost-bar"></div></div></div></div>
 <div class="touchpad" aria-label="驾驶控制"><div><button data-key="left" aria-label="左转">◀</button><button data-key="right" aria-label="右转">▶</button></div><div><button data-key="down" aria-label="刹车或倒车">▼</button><button data-key="up" aria-label="加速">▲</button><button data-key="boost" aria-label="氮气加速">⚡</button></div></div>
-<div id="toast" class="toast" role="status" hidden></div><div id="problem" class="statusmsg" hidden>此设备未能启动场景。<a href="../#featured">直接浏览作品</a></div></main>
-<dialog id="manual" class="help"><h2>驾驶说明</h2><p>用方向键或 WASD 加速、倒车和转向，按住 <b>Shift</b> 开启氮气加速。手机用屏幕两侧与闪电按钮。</p><p>空格刹车，<b>H</b> 鸣笛，<b>C</b> 换镜头，<b>R</b> 回到公路。拖动画面环视四周，撞击路边木箱堆和锥桶。</p><p>到路边发光信标建筑旁即可打开作品，可在右上角选择目的地自动前往或切换黄金日落/琥珀暮色。</p><div class="drive-settings"><button type="button" id="motor-sound" aria-pressed="false">声音 · 关</button><button type="button" id="screen-mode" hidden>全屏驾驶</button></div><button id="rescue">回到公路</button> <button id="closeHelp">继续驾驶</button></dialog>
-<script src="renderer.js"></script><script src="play_fx.js"></script><script>
+<div id="stunt-popups" aria-hidden="true"></div><div id="toast" class="toast" role="status" hidden></div><div id="problem" class="statusmsg" hidden>此设备未能启动场景。<a href="../#featured">直接浏览作品</a></div></main>
+<dialog id="manual" class="help"><h2>驾驶说明</h2><p>用方向键或 WASD 加速、倒车和转向，按住 <b>Shift</b> 开启氮气加速。手机用屏幕两侧与闪电按钮。</p><p><b>F</b> 放烟花 · <b>P</b> 拍照 · 空格+转向 手刹漂移。</p><p>空格刹车，<b>H</b> 鸣笛，<b>C</b> 换镜头，<b>M</b> 切换天气，<b>R</b> 回到公路。拖动画面环视四周，撞击路边木箱堆和锥桶。</p><p>到路边发光信标建筑旁即可打开作品，可在右上角选择目的地自动前往或切换黄金日落/琥珀暮色/极光星夜。</p><div class="drive-settings"><button type="button" id="motor-sound" aria-pressed="false">声音 · 关</button><button type="button" id="screen-mode" hidden>全屏驾驶</button></div><button id="rescue">回到公路</button> <button id="closeHelp">继续驾驶</button></dialog>
+<script src="renderer.js?v=20261209b"></script><script src="play_fx.js?v=20261209b"></script><script>
 "use strict";
 const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const minus=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -89,7 +89,7 @@ function createPainter(canvas,staticMesh){
   catch(error){
     console.error(error);const fresh=document.createElement("canvas");
     fresh.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";canvas.after(fresh);
-    const soft=softPainter(fresh,staticMesh);return {kind:soft.kind,render(cam,actors,time,driver){
+    const soft=softPainter(fresh,staticMesh);return {kind:soft.kind,snapshotCanvas:fresh,render(cam,actors,time,driver){
       if(fresh.width!==canvas.width)fresh.width=canvas.width;if(fresh.height!==canvas.height)fresh.height=canvas.height;soft.render(cam,actors,time,driver);
     }};
   }
@@ -582,7 +582,7 @@ function makeMotor(){
 }
 soundButton.addEventListener('click',async()=>{
  try{audioRig=audioRig||makeMotor();if(!audioRig)throw Error();const next=!soundOn;
- if(next)await audioRig.ctx.resume();soundOn=next;soundButton.setAttribute('aria-pressed',String(next));soundButton.textContent=next?'声音 · 开':'声音 · 关';
+ if(next)await audioRig.ctx.resume();soundOn=next;if(!next)updateDriftAudio(audioRig,soundOn,0);soundButton.setAttribute('aria-pressed',String(next));soundButton.textContent=next?'声音 · 开':'声音 · 关';
  if(!next)audioRig.gain.gain.setTargetAtTime(0,audioRig.ctx.currentTime,.04);soundNext=0;
  }catch{soundOn=false;soundButton.disabled=true;soundButton.textContent='声音不可用';}
 });
@@ -602,62 +602,114 @@ for(let i=0;i<stops3.length;i++){let s=stops3[i];nav3.add(new Option(s.name+" ·
 const car={x:0,z:0,h:0,v:0,y:0,vy:0,vx:0,vz:0,steer:0,pitch:0,roll:0,wheelAngle:0,brake:false},cam={x:0,y:0,z:0,tx:0,tz:0},cameraModes=["切到跟车","切到俯瞰","切到斜视"];
 let mode=0,orbit=1.34,dragOffset=0,zoom=1,route=null,lastTick=0,clock=0,camReady=false,near=null,toastEnd=0,drivingUI="",lastRadar=0,moodTarget=0,moodNow=0,boostEnergy=1,boostActive=false,boostBlend=0;
 const moodButton=document.querySelector("#mood-btn"),boostBar=document.querySelector("#boost-bar");
-moodButton.addEventListener("click",()=>{moodTarget=moodTarget<.5?1:0;const isDusk=moodTarget>.5;moodButton.setAttribute("aria-pressed",String(isDusk));moodButton.textContent=isDusk?"琥珀 · 暮":"日落 · 昼";toast(isDusk?"琥珀暮色 · 夜景":"黄金日落 · 暖阳");});
+function cycleMood(){moodTarget=(moodTarget+1)%3;
+ const labels=["日落 · 昼","琥珀 · 暮","极光 · 夜"],names=["黄金日落","琥珀暮色","极光星夜"];
+ moodButton.setAttribute("aria-pressed",moodTarget===0?"false":moodTarget===1?"mixed":"true");
+ moodButton.textContent=labels[moodTarget];moodButton.title="当前"+names[moodTarget]+"；切换"+names[(moodTarget+1)%3]+"（M）";
+ toast(["🌅 黄金日落 · 暖阳","🌇 琥珀暮色 · 灯火渐亮","🌌 极光星夜 · 远光灯开启"][moodTarget]);}
+moodButton.addEventListener("click",cycleMood);
+const propScore=document.querySelector("#prop-score");
+const stuntScoreLabel=document.querySelector("#stunt-score"),stuntPopups=document.querySelector("#stunt-popups");
+let stuntScore=0,bestScore=0,driftTime=0,driftIntensity=0,allStopsCelebrated=visitedSet.size===stops3.length;
+try{const saved=Number(localStorage.getItem("amber-lake-best-score-v1"));if(Number.isSafeInteger(saved)&&saved>0)bestScore=saved;}catch(e){}
+function showStuntScore(){setText(stuntScoreLabel,"⭐ "+stuntScore+" · 最高 "+bestScore);}
+function addStuntScore(points,label){
+ if(points<=0)return;stuntScore+=points;
+ if(stuntScore>bestScore){bestScore=stuntScore;try{localStorage.setItem("amber-lake-best-score-v1",String(bestScore));}catch(e){}}
+ showStuntScore();const popup=document.createElement("span");popup.className="stunt-popup";popup.textContent="+"+points+" "+label;
+ if(stuntPopups.children.length>=4)stuntPopups.firstElementChild.remove();stuntPopups.append(popup);
+ popup.addEventListener("animationend",()=>popup.remove(),{once:true});setTimeout(()=>popup.remove(),1800);
+}
+function finishDrift(){if(driftTime>=.45)addStuntScore(Math.round(driftTime*120),"🔥 漂移 "+driftTime.toFixed(1)+"s");driftTime=0;driftIntensity=0;updateDriftAudio(audioRig,soundOn,0);}
+function fireworkShow(){launchFireworks(car.x+Math.sin(car.h)*16,car.z+Math.cos(car.h)*16,5,audioRig,soundOn);toast("🎆 烟花绽放 · 抬头看看！");}
+function takePhoto(){
+ try{
+  if(!renderer)throw Error("Scene unavailable");
+  const {width:w,height:h}=canvas3.getBoundingClientRect(),camera=cameraAt(0,w,h),beaconStop=route?route.stop:near;
+  const activeBeacon=beaconStop?[beaconStop.x,beaconStop.z,3.8,route?1:.75]:[0,0,0,0];
+  renderer.render(camera,drawActors(),clock,car,{mood:moodNow,boost:boostActive?1:0,braking:car.brake?1:0,activeBeacon});drawDust(camera,w,h);
+  const photo=document.createElement("canvas");photo.width=canvas3.width;photo.height=canvas3.height;const ctx=photo.getContext("2d");
+  ctx.drawImage(renderer.snapshotCanvas||canvas3,0,0,photo.width,photo.height);ctx.drawImage(dustLayer,0,0,photo.width,photo.height);
+  const size=Math.max(12,Math.round(photo.width*.013)),pad=size*1.4;
+  ctx.font="500 "+size+"px Georgia, serif";ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(255,246,226,.68)";
+  ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=size*.3;ctx.fillText("AMBER LAKE · MINGXUAN",photo.width-pad,photo.height-pad,photo.width-pad*2);
+  const link=document.createElement("a");link.download="amber-lake-snapshot.png";link.href=photo.toDataURL("image/png");document.body.append(link);link.click();link.remove();toast("📷 已保存高清壁纸！");
+ }catch(e){toast("📷 拍照失败，请稍后重试");}
+}
+document.querySelector("#firework-btn").addEventListener("click",fireworkShow);
+document.querySelector("#photo-btn").addEventListener("click",takePhoto);
+showStuntScore();
+let playStats={knocked:0,total:props.length,combo:0},rampContact=null,airborne=null;
+function showPlayScore(){const st=playStats||{knocked:0,total:props.length,combo:0};setText(propScore,"💥 撞飞 "+st.knocked+"/"+st.total+(st.combo>1?" · "+st.combo+"连击":""));propScore.classList.toggle("combo",st.combo>1);}
+document.querySelector("#reset-props").addEventListener("click",()=>{if(typeof resetPlayProps==="function")playStats=resetPlayProps();else playStats={knocked:0,total:props.length,combo:0};showPlayScore();toast("道具已复位 · 再来一轮！");});
 function setText(el,text){if(el.textContent!==text)el.textContent=text;}
 function toast(s){const t=document.querySelector("#toast");t.textContent=s;t.hidden=false;toastEnd=clock+2.25;}
 function switchCam(){mode=(mode+1)%3;camButton.textContent=cameraModes[mode];dragOffset=0;toast(["斜视镜头","跟车镜头","俯瞰镜头"][mode]);}
-function putOnRoad(k){const p=track[k],q=track[(k+1)%track.length];Object.assign(car,{x:p[0],z:p[1],h:Math.atan2(q[0]-p[0],q[1]-p[1]),v:0,vx:0,vz:0,y:0,vy:0,roll:0,pitch:0,steer:0});wheelLift.fill(0);wheelSpeed.fill(0);bodyLift=tilt=bank=0;clearPlayFx();route=null;nav3.value="";camReady=false;}
+function putOnRoad(k){finishDrift();rampContact=null;airborne=null;const p=track[k],q=track[(k+1)%track.length];Object.assign(car,{x:p[0],z:p[1],h:Math.atan2(q[0]-p[0],q[1]-p[1]),v:0,vx:0,vz:0,y:0,vy:0,roll:0,pitch:0,steer:0});wheelLift.fill(0);wheelSpeed.fill(0);bodyLift=tilt=bank=0;clearPlayFx();route=null;nav3.value="";camReady=false;}
 function resetCar(){putOnRoad(nearestRoad(car.x,car.z).k);toast("已回到湖岸公路");}
 function haltNavigation(){if(route){route=null;nav3.value="";car.v=0;car.vx=0;car.vz=0;}}
 function setRoute(index){
  if(index===""){haltNavigation();return;}const stop=stops3[Number(index)],n=track.length,start=nearestRoad(car.x,car.z).k,end=Math.round(stop.t/TAU*n)%n;
  const forward=(end-start+n)%n,back=(start-end+n)%n,direction=forward<=back?1:-1,path=[];
  for(let j=0;j<=Math.min(forward,back);j++)path.push(track[(start+j*direction+n)%n]);path.push([stop.x,stop.z]);
- route={stop,path,step:0};car.vx=car.vz=0;toast("导航至"+stop.name);}
+ finishDrift();route={stop,path,step:0};car.vx=car.vz=0;toast("导航至"+stop.name);}
 nav3.addEventListener("change",()=>{setRoute(nav3.value);canvas3.focus({preventScroll:true});});camButton.addEventListener("click",switchCam);
 document.querySelector("#help").onclick=()=>{clearKeys();manual.showModal();};document.querySelector("#closeHelp").onclick=()=>manual.close();document.querySelector("#rescue").onclick=()=>{resetCar();manual.close();};
 const bindings={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"," ":"brake",Shift:"boost"};
-function clearKeys(){keysDown.clear();document.querySelectorAll(".touchpad button").forEach(b=>b.classList.remove("active"));}
+function clearKeys(){keysDown.clear();finishDrift();document.querySelectorAll(".touchpad button").forEach(b=>b.classList.remove("active"));}
 function setDrive(k,on){if(on){haltNavigation();keysDown.add(k);}else keysDown.delete(k);}
 window.addEventListener("keydown",e=>{if(manual.open||e.target===nav3||e.ctrlKey||e.altKey||e.metaKey)return;const k=bindings[e.key]||bindings[e.key.toLowerCase()];
- if(k){if(e.key===" "&&e.target instanceof HTMLButtonElement)return;e.preventDefault();setDrive(k,true);}else if(!e.repeat&&e.key.toLowerCase()==="c")switchCam();else if(!e.repeat&&e.key.toLowerCase()==="r")resetCar();else if(!e.repeat&&e.key.toLowerCase()==="h"){playHorn(audioRig,soundOn);if(!soundOn)toast("可在「操作」中开启驾驶声音");}});
+ if(k){if(e.key===" "&&e.target instanceof HTMLButtonElement)return;e.preventDefault();setDrive(k,true);}else if(!e.repeat&&e.key.toLowerCase()==="f")fireworkShow();else if(!e.repeat&&e.key.toLowerCase()==="p")takePhoto();else if(!e.repeat&&e.key.toLowerCase()==="m")cycleMood();else if(!e.repeat&&e.key.toLowerCase()==="c")switchCam();else if(!e.repeat&&e.key.toLowerCase()==="r")resetCar();else if(!e.repeat&&e.key.toLowerCase()==="h"){playHorn(audioRig,soundOn);if(!soundOn)toast("可在「操作」中开启驾驶声音");}});
 window.addEventListener("keyup",e=>{const k=bindings[e.key]||bindings[e.key.toLowerCase()];if(k)setDrive(k,false);});
 for(const b of document.querySelectorAll(".touchpad button")){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add("active");setDrive(b.dataset.key,true);};const off=()=>{b.classList.remove("active");setDrive(b.dataset.key,false);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;}
-window.addEventListener("blur",clearKeys);document.addEventListener("visibilitychange",()=>{clearKeys();lastTick=0;});
+window.addEventListener("blur",clearKeys);document.addEventListener("visibilitychange",()=>{clearKeys();if(document.hidden)stopLoop();else startLoop();});
 let drag=null;canvas3.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX};canvas3.setPointerCapture(e.pointerId);canvas3.focus({preventScroll:true});};
 canvas3.onpointermove=e=>{if(drag&&drag.id===e.pointerId){dragOffset-=(e.clientX-drag.x)*.008;drag.x=e.clientX;}};canvas3.onpointerup=canvas3.onpointercancel=()=>drag=null;
 canvas3.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom+Math.sign(e.deltaY)*.085,.72,1.55);},{passive:false});
 function advance(dt){
- const old=car.v,startX=car.x,startZ=car.z;let steering=0;car.brake=false;const road=nearestRoad(car.x,car.z);
+ const old=car.v,startX=car.x,startZ=car.z,wasNavigating=!!route;let steering=0,handbrakeDrift=false;car.brake=false;const road=nearestRoad(car.x,car.z);
  if(route){boostActive=false;boostEnergy=clamp(boostEnergy+dt*.22,0,1);let remain=Math.min(12,Math.max(5,Math.abs(car.v)+8*dt))*dt;car.v=remain/dt;
    while(route&&remain>0){const target=route.path[route.step];const dx=target[0]-car.x,dz=target[1]-car.z,d=Math.hypot(dx,dz);
      if(d>.02){const aim=Math.atan2(dx,dz);car.h+=rotDelta(car.h,aim)*Math.min(1,dt*8);}
      if(d<=remain){car.x=target[0];car.z=target[1];remain-=d;if(++route.step===route.path.length){const name=route.stop.name;haltNavigation();toast("已到达"+name);}}else{car.x+=dx/d*remain;car.z+=dz/d*remain;remain=0;}}
  }else{const accel=Number(keysDown.has("up"))-Number(keysDown.has("down"));steering=Number(keysDown.has("right"))-Number(keysDown.has("left"));car.brake=keysDown.has("brake")||(car.v>1&&accel<0);
-   const wantBoost=keysDown.has("boost")&&(accel>0||keysDown.has("boost")&&Math.abs(car.v)>1)&&!car.brake&&boostEnergy>.04;
+   handbrakeDrift=!route&&Math.abs(car.v)>6&&keysDown.has("brake")&&steering!==0;const wantBoost=keysDown.has("boost")&&(accel>0||keysDown.has("boost")&&Math.abs(car.v)>1)&&!car.brake&&boostEnergy>.04;
    boostActive=wantBoost;
    if(wantBoost)boostEnergy=clamp(boostEnergy-dt*.32,0,1);else boostEnergy=clamp(boostEnergy+dt*.22,0,1);
    const max=(road.d<3.4?21:14)*(boostActive?1.42:1);
-   if(keysDown.has("brake"))car.v*=Math.exp(-6*dt);else if(accel)car.v+=accel*((accel<0&&car.v>0)?26:boostActive?19.5:12)*dt;else if(boostActive)car.v+=17.5*dt;else car.v*=Math.exp(-1.03*dt);
-   car.v=clamp(car.v,-7.8,max);car.h-=steering*1.74*dt*clamp(car.v/4,-1,1)*clamp(1.36-Math.abs(car.v)/45,.73,1.2);
-   const grip=1-Math.exp(-(car.y>.18?2.6:8.2)*dt);car.vx=mix(car.vx,Math.sin(car.h)*car.v,grip);car.vz=mix(car.vz,Math.cos(car.h)*car.v,grip);
+   if(keysDown.has("brake"))car.v*=Math.exp(-(handbrakeDrift?1.1:6)*dt);else if(accel)car.v+=accel*((accel<0&&car.v>0)?26:boostActive?19.5:12)*dt;else if(boostActive)car.v+=17.5*dt;else car.v*=Math.exp(-1.03*dt);
+   car.v=clamp(car.v,-7.8,max);car.h-=steering*1.74*(handbrakeDrift?1.45:1)*dt*clamp(car.v/4,-1,1)*clamp(1.36-Math.abs(car.v)/45,.73,1.2);
+   const grip=1-Math.exp(-(handbrakeDrift?2.1:car.y>.18?2.6:8.2)*dt);car.vx=mix(car.vx,Math.sin(car.h)*car.v,grip);car.vz=mix(car.vz,Math.cos(car.h)*car.v,grip);
    let x=clamp(car.x+car.vx*dt,-83,83),z=clamp(car.z+car.vz*dt,-63,63);
    if(onWater(x,z,.025)){x=car.x;z=car.z;car.v*=-.22;car.vx=0;car.vz=0;}
    if(car.y<1.1)for(const s of barriers){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz),rr=s.r+.78;if(d<rr&&d>.001){x=s.x+dx/d*rr;z=s.z+dz/d*rr;car.v*=.81;}}
    car.x=x;car.z=z;
  }
+ if(handbrakeDrift&&!route&&Math.abs(car.v)>6){driftTime+=dt;const lateral=Math.abs(car.vx*Math.cos(car.h)-car.vz*Math.sin(car.h));driftIntensity=clamp(lateral/10,0,1);}else if(driftTime>0)finishDrift();
+ updateDriftAudio(audioRig,soundOn,!route&&soundOn&&Math.abs(car.v)>6?driftIntensity:0);
  updateWheelRide(dt,road.d);
  const travel=(car.x-startX)*Math.sin(car.h)+(car.z-startZ)*Math.cos(car.h);
  car.wheelAngle=(car.wheelAngle+travel/trailRadius)%TAU;
- let floor=0;for(const ramp of ramps){const offset=yawPoint(car.x-ramp.x,car.z-ramp.z,-ramp.yaw);if(Math.abs(offset[0])<1.12&&Math.abs(offset[1])<2.27)floor=Math.max(floor,(offset[1]+2.2)/4.4*1.05);}
+ let floor=0,contact=null;for(const ramp of ramps){const offset=yawPoint(car.x-ramp.x,car.z-ramp.z,-ramp.yaw);if(Math.abs(offset[0])<1.12&&offset[1]>=-2.2&&offset[1]<=2.2){floor=Math.max(floor,(offset[1]+2.2)/4.4*1.05);contact={ramp,along:offset[1]};}}
  let landedSpeed=0;
- if(car.y<=floor+.075&&car.vy<=0){if(car.vy<-1.5)landedSpeed=Math.abs(car.vy);car.y=floor;car.vy=0;if(floor>.83&&Math.abs(car.v)>6)car.vy=Math.min(6,Math.abs(car.v)*.36);}
- else{car.vy-=12.5*dt;const nextY=car.y+car.vy*dt;if(nextY<=floor){landedSpeed=Math.abs(car.vy);car.y=floor;car.vy=0;}else car.y=nextY;}
+ if(wasNavigating||route){car.y=car.vy=0;rampContact=airborne=null;}
+ else{
+   if(rampContact&&!airborne){const r=rampContact.ramp,off=yawPoint(car.x-r.x,car.z-r.z,-r.yaw),forward=car.vx*Math.sin(r.yaw)+car.vz*Math.cos(r.yaw);
+     if(rampContact.along>1.4&&off[1]>2.2&&Math.abs(off[0])<1.12&&forward>6){car.y=Math.max(car.y,1.05);car.vy=clamp(forward*1.05/4.4,2.4,6);airborne={x:car.x,z:car.z,time:0,distance:0};}}
+   if(airborne){airborne.time+=dt;airborne.distance+=Math.hypot(car.x-startX,car.z-startZ);}
+   if(!airborne&&contact&&car.y<=floor+.12&&car.vy<=0){car.y=floor;car.vy=0;}
+   else{car.vy-=12.5*dt;car.y+=car.vy*dt;if(car.y<=floor){landedSpeed=Math.max(0,-car.vy);car.y=floor;car.vy=0;
+     if(airborne){const dist=airborne.distance;addStuntScore(Math.round(dist*25),"🚀 飞跃 "+dist.toFixed(1)+"m");if(dist>3||airborne.time>.35)toast("🚀 飞跃腾空 "+dist.toFixed(1)+"m！");airborne=null;wheelSpeed.fill(-Math.min(2,landedSpeed*.28));}}}
+   rampContact=contact&&!airborne?contact:null;
+ }
  car.steer=mix(car.steer,steering,Math.min(1,dt*8));car.roll=mix(car.roll,steering*clamp(Math.abs(car.v)/18,0,1)*.083,Math.min(1,dt*7));
  car.pitch=mix(car.pitch,clamp((car.v-old)*.15+car.vy*.042,-.15,.2),Math.min(1,dt*7));
  const bridgeH=bridgeHeight(car.x,car.z);
- recordSkidMark(car,road.d,boostActive,bridgeH);emitParticles(car,road.d,boostActive,landedSpeed,bridgeH);stepPlayFx(dt);
- stepPlayProps(dt,car,onWater,barriers,audioRig,soundOn,emitImpactSparks);
+ if(landedSpeed>1.2)playLandingThud(audioRig,soundOn,landedSpeed);recordSkidMark(car,road.d,boostActive,bridgeH);emitParticles(car,road.d,boostActive,landedSpeed,bridgeH);stepPlayFx(dt,moodNow,car);
+ const previousKnocked=playStats.knocked;
+ playStats=stepPlayProps(dt,car,onWater,barriers,audioRig,soundOn,emitImpactSparks);
+ const knocked=playStats.knocked-previousKnocked;
+ if(knocked>0)addStuntScore(50*knocked*Math.max(1,playStats.combo),playStats.combo>1?"🔥 "+playStats.combo+"连击":"💥 撞飞道具");
 }
 function cameraAt(dt,w,h){
  boostBlend=mix(boostBlend,boostActive?1:0,1-Math.exp(-dt*7));
@@ -683,9 +735,10 @@ function showRadar(){const xy=(x,z)=>[90+x*1.18,69+z*1.18];rc.clearRect(0,0,180,
  for(const s of stops3){rc.beginPath();rc.arc(...xy(s.x,s.z),route&&route.stop===s?4.2:2.8,0,TAU);rc.fillStyle=route&&route.stop===s?"#ffb36a":visitedSet.has(s.id)?"#7cc7ab":"#9da9b0";rc.fill();}
  const q=xy(car.x,car.z);rc.save();rc.translate(...q);rc.rotate(-car.h);rc.fillStyle="#f4a66c";rc.strokeStyle="#fff8dd";rc.lineWidth=1.5;rc.beginPath();rc.moveTo(0,6);rc.lineTo(-4,-4);rc.lineTo(0,-2);rc.lineTo(4,-4);rc.closePath();rc.fill();rc.stroke();rc.restore();}
 function ui(camera){
+ showPlayScore();
  let closest=stops3[0];for(const s of stops3)if(Math.hypot(car.x-s.x,car.z-s.z)<Math.hypot(car.x-closest.x,car.z-closest.z))closest=s;
  near=Math.min(Math.hypot(car.x-closest.x,car.z-closest.z),Math.hypot(car.x-closest.bx,car.z-closest.bz))<7.4?closest:null;
- if(near&&!visitedSet.has(near.id)){visitedSet.add(near.id);try{sessionStorage.setItem("amber-lake-stops-v1",JSON.stringify([...visitedSet]));}catch(e){}}
+ if(near&&!visitedSet.has(near.id)){visitedSet.add(near.id);addStuntScore(200,"⭐ 新站解锁");if(!allStopsCelebrated&&visitedSet.size===stops3.length){allStopsCelebrated=true;launchFireworks(car.x,car.z,8,audioRig,soundOn);toast("🎆 全部 10 站集齐！环湖探索完成！");}try{sessionStorage.setItem("amber-lake-stops-v1",JSON.stringify([...visitedSet]));}catch(e){}}
  const state=route?"n"+route.stop.id:near?"s"+near.id:"r";if(state!==drivingUI){drivingUI=state;setText(nearText,route?"自动导航中":near?"已到达 · "+near.name:"琥珀湖 · 环湖公路");
   setText(workName,route?route.stop.name:near?near.title:"自由驾驶");projectLink.hidden=!!route||!near;if(!projectLink.hidden)projectLink.href=new URL(near.href,"https://xuan0809999.github.io/");const extra=document.getElementById("stationExtra");const lab=!route&&near&&({flight:["航班延误调查局","/labs/flight-atlas.html"],signals:["网络包显微镜","/labs/packet-lab.html"],lake:["GeneExpression Studio","../labs/gene-studio.html"]})[near.id];extra.hidden=!lab;if(lab){extra.textContent=lab[0]+" →";extra.href=lab[1];}}
  setText(speedText,String(Math.round(Math.abs(car.v)*3.6)));setText(document.querySelector("#visited"),"已到 "+visitedSet.size+" / 10 站");
@@ -696,8 +749,12 @@ function ui(camera){
    shown.push(p);s.pin.hidden=false;s.pin.style.left=p[0]+"px";s.pin.style.top=p[1]+"px";s.pin.classList.toggle("active",s===near||s===route?.stop);}
  if(clock>toastEnd)document.querySelector("#toast").hidden=true;if(clock-lastRadar>.09||lastRadar===0){showRadar();lastRadar=clock;}}
 putOnRoad(nearestRoad(stops3[0].x,stops3[0].z).k);
-let renderer;try{renderer=createPainter(canvas3,staticModel);}catch(e){document.querySelector("#problem").hidden=false;}
-function frame(ts){requestAnimationFrame(frame);if(!renderer||document.hidden)return;const dt=lastTick?Math.min((ts-lastTick)/1000,.08):.016;
+let renderer,rafId=null;
+function stopLoop(){if(rafId!==null)cancelAnimationFrame(rafId);rafId=null;lastTick=0;}
+function startLoop(){if(rafId===null&&renderer&&!document.hidden){lastTick=0;rafId=requestAnimationFrame(frame);}}
+function showRenderProblem(message){const m=document.querySelector("#problem");m.innerHTML=message+' <a href="./">重新加载</a> · <a href="../#featured">直接浏览作品</a>';m.hidden=false;}
+try{renderer=createPainter(canvas3,staticModel);}catch(e){showRenderProblem("此设备未能启动场景。");}
+function frame(ts){rafId=null;if(!renderer||document.hidden)return;rafId=requestAnimationFrame(frame);const dt=lastTick?Math.min((ts-lastTick)/1000,.08):.016;
  if(renderer.kind==="Canvas 3D"&&lastTick&&ts-lastTick<39)return;lastTick=ts;const rect=canvas3.getBoundingClientRect(),w=rect.width,h=rect.height;
  const ratio=renderer.kind==="WebGL"?Math.min(1.65,window.devicePixelRatio||1):Math.min(1,1000/w);
  if(canvas3.width!==Math.round(w*ratio)||canvas3.height!==Math.round(h*ratio)){canvas3.width=Math.round(w*ratio);canvas3.height=Math.round(h*ratio);}
@@ -707,5 +764,11 @@ function frame(ts){requestAnimationFrame(frame);if(!renderer||document.hidden)re
  const activeBeacon=beaconStop?[beaconStop.x,beaconStop.z,3.8,route?1.0:.75]:[0,0,0,0];
  const camera=cameraAt(dt,w,h);renderer.render(camera,drawActors(),clock,car,{mood:moodNow,boost:boostActive?1:0,braking:car.brake?1:0,activeBeacon});drawDust(camera,w,h);motorMix(dt);updateBoostAudio(audioRig,soundOn,boostActive,car.v);ui(camera);}
 if(renderer&&canvas3.dataset){canvas3.dataset.renderer=renderer.kind;canvas3.dataset.edition="lakeside-studio";}
-if(renderer)requestAnimationFrame(frame);canvas3.addEventListener("webglcontextlost",e=>{e.preventDefault();renderer=null;const m=document.querySelector("#problem");m.hidden=false;});
+canvas3.addEventListener("webglcontextlost",e=>{e.preventDefault();stopLoop();clearKeys();renderer=null;showRenderProblem("图形连接已中断，正在等待恢复。");});
+canvas3.addEventListener("webglcontextrestored",()=>{
+ stopLoop();
+ try{renderer=lakePainter(canvas3.getContext("webgl"),canvas3,staticModel);canvas3.dataset.renderer=renderer.kind;document.querySelector("#problem").hidden=true;startLoop();}
+ catch(e){renderer=null;showRenderProblem("场景恢复失败，请重新加载。");}
+});
+startLoop();
 </script></body></html>

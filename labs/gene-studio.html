@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10161b">
-<meta name="description" content="GeneExpression Studio：基因表达矩阵下游分析与交互式可视化平台（QC、差异表达火山图、PCA、聚类热图与防泄露交叉验证 ROC-AUC）。">
+<meta name="description" content="GeneExpression Studio：基因表达矩阵下游分析与交互式可视化平台（3 套科研队列、CSV/TSV/Excel 上传、样本相关性离群检测、差异表达与双方法稳健性对照、PCA、热图、ORA 通路富集、防泄露 CV 与离线 HTML 报告）。">
 <title>GeneExpression Studio · Mingxuan 作品集</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../media/nightfall/desks.css">
@@ -98,16 +98,17 @@
     <div>
       <div class="eyebrow">BIOINFORMATICS · PYTHON &amp; STREAMLIT</div>
       <h1>GeneExpression Studio</h1>
-      <p class="lead">基因表达矩阵下游分析与交互式可视化平台：覆盖缺失值与低表达清洗 QC、Welch / Mann-Whitney 差异检验与 BH-FDR 校正、2D/3D PCA、层次聚类热图，以及严防数据泄露的分层交叉验证 ROC-AUC 评估。</p>
+      <p class="lead">基因表达矩阵下游分析与交互式可视化平台：内置 3 套科研队列并支持 CSV/TSV/Excel 上传，覆盖缺失值与低表达清洗 QC、样本相关性热图与离群筛查、Welch / Mann–Whitney U 双检验及稳健性对照、2D/3D PCA、层次聚类热图、ORA 超几何通路富集（支持自定义 GMT）、防泄露分层交叉验证 ROC-AUC 评估，以及支持离线查看的单文件交互式 HTML 报告导出。</p>
       <div class="badges">
-        <span class="badge"><b>240 → 225</b> 基因 QC</span>
-        <span class="badge"><b>Welch / MWU</b> + BH-FDR</span>
+        <span class="badge"><b>3 套场景</b> + CSV/TSV/XLSX</span>
+        <span class="badge"><b>Welch / MWU</b> 稳健性对照</span>
+        <span class="badge"><b>ORA</b> 通路富集 + GMT</span>
         <span class="badge"><b>5-Fold</b> 防泄露 CV</span>
-        <span class="badge"><b>102</b> 项 pytest 通过</span>
+        <span class="badge"><b>161</b> 项 pytest 通过</span>
       </div>
     </div>
     <aside>
-      <img src="../media/nightfall/gene-studio.jpg" alt="GeneExpression Studio 项目封面" width="960" height="540">
+      <picture><source type="image/webp" srcset="../media/nightfall/gene-studio.webp"><img src="../media/nightfall/gene-studio.jpg" alt="GeneExpression Studio 项目封面" width="960" height="540"></picture>
       <b>GeneExpression Studio</b>
       <small>Python · Streamlit · Plotly · scikit-learn</small>
     </aside>
@@ -184,16 +185,16 @@
     <div class="gs-head">
       <div>
         <h2 id="shotTitle">完整版 Python / Streamlit 平台实机画面</h2>
-        <p>本地完整版支持上传自定义表达矩阵与分组 CSV、双向层次聚类热图、2D/3D PCA 与一键 ZIP 报告导出。</p>
+        <p>本地完整版支持 3 套科研场景与 CSV/TSV/Excel 上传、样本相关性热图、ORA 通路富集气泡图、双方法稳健性对照及单文件在线/离线 HTML 报告导出。</p>
       </div>
     </div>
     <div class="shot-grid">
       <figure class="shot-card">
-        <img src="../media/nightfall/gene-studio-volcano.png" alt="Streamlit 火山图与差异表达结果表界面" loading="lazy" width="1280" height="790">
+        <img decoding="async" src="../media/nightfall/gene-studio-volcano.png" alt="Streamlit 火山图与差异表达结果表界面" loading="lazy" width="1280" height="790">
         <figcaption><strong>交互式火山图与可筛选结果表</strong>支持实时调节 Welch / Mann-Whitney 检验、BH-FDR 上限与 |log₂ FC| 阈值，并自动标注 Top 基因。</figcaption>
       </figure>
       <figure class="shot-card">
-        <img src="../media/nightfall/gene-studio-roc.png" alt="分层交叉验证分类评估与 ROC-AUC 曲线界面" loading="lazy" width="1280" height="870">
+        <img decoding="async" src="../media/nightfall/gene-studio-roc.png" alt="分层交叉验证分类评估与 ROC-AUC 曲线界面" loading="lazy" width="1280" height="870">
         <figcaption><strong>防泄露分层交叉验证评估（5-Fold CV ROC）</strong>所有标准化与 F-score 特征筛选严格限定在每折训练集内部，附带小样本过拟合风险提示。</figcaption>
       </figure>
     </div>
@@ -203,21 +204,32 @@
     <div class="gs-head">
       <div>
         <h2 id="pipeTitle">端到端分析流水线与工程质量</h2>
-        <p>模块化 Python 包结构（<code>src/gene_studio/{data,analysis,plots}.py</code>），经 102 项 pytest 与 Streamlit AppTest 自动化测试验证。</p>
+        <p>模块化 Python 包结构（<code>src/gene_studio/{data,analysis,plots}.py</code>），经 161 项 pytest 与 Streamlit AppTest 自动化测试验证。</p>
       </div>
     </div>
     <div class="pipeline-grid">
-      <div class="pipe-card"><small>01 · QC &amp; 清洗</small><h3>严格校验与过滤</h3><p>校验基因/样本唯一性与非负有限值，支持中位数/均值填充、低表达过滤、零方差剔除与 log₂(x+1) 变换。</p></div>
-      <div class="pipe-card"><small>02 · 差异表达</small><h3>统计检验与 BH-FDR</h3><p>支持双侧 Welch’s t-test 与 Mann-Whitney U 检验，采用对称相对变化量计算 log₂ FC，不可检验基因保留在 BH 校正族内。</p></div>
+      <div class="pipe-card"><small>01 · 多场景与 QC</small><h3>样本相关性与清洗</h3><p>内置 3 套科研场景，支持 CSV/TSV/Excel 上传与模板下载；中位数/均值清洗搭配 Pearson/Spearman 样本相关性热图与 MAD 离群筛查。</p></div>
+      <div class="pipe-card"><small>02 · 差异与稳健性</small><h3>双检验对照与检索</h3><p>双侧 Welch’s t-test 与 Mann–Whitney U + BH-FDR 校正，支持基因关键词实时检索及双方法 Jaccard / 方向一致率对照。</p></div>
       <div class="pipe-card"><small>03 · 降维聚类</small><h3>2D/3D PCA 与热图</h3><p>按基因标准化执行全矩阵 SVD 分解，输出主成分载荷；利用 SciPy 对 Top-N 差异基因和样本做双向层次聚类。</p></div>
-      <div class="pipe-card"><small>04 · 生物标志物</small><h3>多证据排序</h3><p>融合 BH 显著性、ANOVA F-score 与 Random Forest / L1 逻辑回归特征重要性，输出候选标志物综合排序。</p></div>
-      <div class="pipe-card"><small>05 · 防泄露验证</small><h3>折内独立筛选 CV</h3><p>使用 StratifiedKFold 在训练折内独立拟合缩放与筛选，输出 OOF ROC-AUC、折均 AUC ± SD 与 Balanced Accuracy。</p></div>
-      <div class="pipe-card"><small>06 · 可复现交付</small><h3>一键 ZIP 分析包</h3><p>不依赖外部无头浏览器即可导出全部 CSV 结果表、独立交互式 HTML 图表及完整参数摘要文本报告。</p></div>
+      <div class="pipe-card"><small>04 · 通路富集</small><h3>ORA 超几何 + GMT</h3><p>对全/上调/下调差异基因做单侧超几何检验与 BH-FDR 校正，内置人类/SYN 通路并支持自定义 .gmt 上传，输出交互式富集气泡图。</p></div>
+      <div class="pipe-card"><small>05 · 标志物与 CV</small><h3>多证据排序与防泄露</h3><p>融合 BH、ANOVA F 与 RF/L1 重要性，并在 StratifiedKFold 训练折内独立拟合预处理与筛选，输出 OOF ROC-AUC 与折均 AUC。</p></div>
+      <div class="pipe-card"><small>06 · 离线可复现交付</small><h3>HTML 报告与 ZIP 包</h3><p>一键生成单文件交互式 HTML 分析报告（可选完全离线内嵌 Plotly.js），或打包全部 12 张 CSV 表、12 张交互图与文本报告为 ZIP。</p></div>
     </div>
     <div class="cmd-box">
       # 本地运行完整 Streamlit 平台 &amp; 自动化测试<br>
       pip install -r requirements.txt &amp;&amp; python -m streamlit run app.py &nbsp;&nbsp;|&nbsp;&nbsp; python -m pytest -v
     </div>
+  </section>
+
+  <section class="gs-section" aria-labelledby="benchmarkTitle">
+    <div class="gs-head"><div><h2 id="benchmarkTitle">Performance Benchmark（基因 × 样本）</h2><p>single-thread BLAS · Random Forest 5-fold CV · 单次墙钟时间（Windows 11 / Python 3.12.7）。</p></div></div>
+    <div class="pipeline-grid">
+      <div class="pipe-card"><h3>500 &times; 30</h3><p>0.99s</p></div>
+      <div class="pipe-card"><h3>2000 &times; 60</h3><p>3.09s</p></div>
+      <div class="pipe-card"><h3>4000 &times; 80</h3><p>6.34s</p></div>
+    </div>
+    <p>统计清洗、差异分析、PCA 与交叉验证阶段总耗时，不含模块导入、合成数据生成及序列化；每种规模测量一次，结果随硬件而异。来源：项目 benchmark_results.json（2026-12-09）。</p>
+    <p>MIT License 开源 · 本地 161 项测试全通。GitHub Actions CI 已配置 Ubuntu / Python 3.11、3.12 的 pytest 与 py_compile 检查，远程运行尚待验证。</p>
   </section>
 
   <footer class="bottom">

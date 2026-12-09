@@ -30,6 +30,7 @@
   <section class="lake-front" aria-labelledby="hero-title">
     <picture>
       <source media="(max-width:620px)" srcset="media/nightfall/shore-mobile.jpg">
+      <source type="image/webp" srcset="media/nightfall/shore.webp">
       <img src="media/nightfall/shore.jpg" alt="琥珀湖概念图，黄昏的木屋和一辆亮起车灯的越野车" width="1440" height="714" fetchpriority="high">
     </picture>
     <div class="hero-scrim"></div>
@@ -52,19 +53,19 @@
       <h2>代表作品</h2>
       <div class="work-grid">
         <a class="work-card" href="labs/gene-studio.html">
-          <div class="work-art"><img src="media/nightfall/gene-studio.jpg" alt="" width="920" height="518" decoding="async"></div>
-          <div class="work-copy"><small>生信与数据平台</small><h3>GeneExpression Studio<span aria-hidden="true">↗</span></h3><p>基因表达矩阵下游分析与可视化：QC、火山图、PCA、热图与防泄露 ROC 评估。</p></div>
+          <div class="work-art"><picture><source type="image/webp" srcset="media/nightfall/gene-studio.webp"><img loading="lazy" src="media/nightfall/gene-studio.jpg" alt="" width="920" height="518" decoding="async"></picture></div>
+          <div class="work-copy"><small>生信与数据平台</small><h3>GeneExpression Studio<span aria-hidden="true">↗</span></h3><p>基因表达矩阵下游分析平台：3 套科研队列、TSV/Excel 上传、样本相关性 QC、ORA 通路富集、双检验稳健性与离线 HTML 报告。161 项测试全通 · MIT 开源。</p></div>
         </a>
         <a class="work-card" href="drive/">
-          <div class="work-art"><img src="media/nightfall/drive.jpg" alt="" width="920" height="310" decoding="async"></div>
-          <div class="work-copy"><small>三维探索</small><h3>琥珀湖自驾<span aria-hidden="true">↗</span></h3><p>沿环湖公路出发，在机场、灯塔和码头之间发现作品。</p></div>
+          <div class="work-art"><img loading="lazy" src="media/nightfall/drive.jpg" alt="" width="920" height="310" decoding="async"></div>
+          <div class="work-copy"><small>三维探索</small><h3>琥珀湖自驾<span aria-hidden="true">↗</span></h3><p>沿环湖公路出发，切换日落/暮色/极光星夜，在飘移飞跃与烟花中探索 10 处作品地标。</p></div>
         </a>
         <a class="work-card" href="labs/flight-atlas.html">
-          <div class="work-art"><img src="media/nightfall/flights.jpg" alt="" width="920" height="310" decoding="async"></div>
+          <div class="work-art"><img loading="lazy" src="media/nightfall/flights.jpg" alt="" width="920" height="310" decoding="async"></div>
           <div class="work-copy"><small>数据可视化</small><h3>航班延误调查局<span aria-hidden="true">↗</span></h3><p>早班和晚班谁更准时？从 5,000 条航班记录里找证据。</p></div>
         </a>
         <a class="work-card" href="labs/packet-lab.html">
-          <div class="work-art"><img src="media/nightfall/network.jpg" alt="" width="920" height="310" decoding="async"></div>
+          <div class="work-art"><img loading="lazy" src="media/nightfall/network.jpg" alt="" width="920" height="310" decoding="async"></div>
           <div class="work-copy"><small>网络系统</small><h3>网络包显微镜<span aria-hidden="true">↗</span></h3><p>让一台服务器慢下来，跟着一个请求观察它在哪里排队。</p></div>
         </a>
       </div>
@@ -131,7 +132,7 @@
 
     <section id="course-project" class="course-card reveal">
       <a href="network-notes.html#notes">
-        <img src="media/nightfall/notes.jpg" width="920" height="296" loading="lazy" alt="">
+        <img decoding="async" src="media/nightfall/notes.jpg" width="920" height="296" loading="lazy" alt="">
         <div>
           <small>CSI205TC · 课程手记 <span class="lang-tag">EN</span></small>
           <h2 lang="en">Network field notes <span aria-hidden="true">↗</span></h2>
@@ -142,7 +143,7 @@
 
     <section class="stage flight-box" id="patrol" aria-label="琥珀湖飞行">
       <div id="patrolCover">
-        <div class="flight-image"><img src="media/nightfall/patrol.jpg" alt="" width="920" height="277" loading="lazy"></div>
+        <div class="flight-image"><img decoding="async" src="media/nightfall/patrol.jpg" alt="" width="920" height="277" loading="lazy"></div>
         <div class="flight-copy">
           <small>飞行体验 · PATROL <span class="lang-tag">EN UI</span></small>
           <h2>换个角度看琥珀湖</h2>
@@ -167,11 +168,11 @@
           <p>第一次玩可以先选 Free Flight 熟悉转向。准备好以后，从 Modes 切换挑战。</p>
           <div class="gallery">
             <figure>
-              <img alt="绕湖模式实机画面：下一座航标、计时和湖岸小地图" loading="lazy" src="media/nightfall/patrol-circuit.webp"/>
+              <img decoding="async" alt="绕湖模式实机画面：下一座航标、计时和湖岸小地图" loading="lazy" src="media/nightfall/patrol-circuit.webp"/>
               <figcaption><strong>绕湖计时 · Lake Circuit</strong>沿金色航标飞回起点。结算页会列出八段用时，再飞一圈时可以追赶自己的最佳轨迹。</figcaption>
             </figure>
             <figure>
-              <img alt="空战实机画面：敌机进入绿色锁定框" loading="lazy" src="media/nightfall/patrol-duel.webp"/>
+              <img decoding="async" alt="空战实机画面：敌机进入绿色锁定框" loading="lazy" src="media/nightfall/patrol-duel.webp"/>
               <figcaption><strong>空中对决 · Air Duel</strong>看到绿色 LOCK 时按 F 发射。遇到来袭提示就单击翻滚，在三格护盾耗尽前逐一击落十架敌机。</figcaption>
             </figure>
           </div>

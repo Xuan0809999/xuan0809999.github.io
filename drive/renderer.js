@@ -78,6 +78,8 @@ function lakePainter(gl, canvas, scene) {
     }
 
     vec3 skyColor(vec3 ray, float mood) {
+      float dusk = clamp(mood, 0.0, 1.0);
+      float aurora = clamp(mood - 1.0, 0.0, 1.0);
       vec3 sun = normalize(vec3(-0.861, 0.328, -0.389));
       float elevation = clamp(ray.y, 0.0, 1.0);
       float sunward = max(dot(ray, sun), 0.0);
@@ -102,19 +104,48 @@ function lakePainter(gl, canvas, scene) {
                       * (1.0 - smoothstep(0.70, 0.97, ray.y));
       golden = mix(golden, vec3(0.94, 0.84, 0.66), cloudMask * 0.42);
 
-      vec3 dusk = mix(vec3(0.077, 0.104, 0.185), vec3(0.45, 0.31, 0.39), horizon);
-      dusk = pow(dusk, vec3(2.2)) * 1.15;
+      vec3 twilight = mix(vec3(0.077, 0.104, 0.185), vec3(0.45, 0.31, 0.39), horizon);
+      twilight = pow(twilight, vec3(2.2)) * 1.15;
       float ember = exp(-abs(ray.y - 0.045) * 13.0) * pow(sunward, 5.0);
-      dusk += vec3(0.34, 0.078, 0.018) * ember;
-      dusk += vec3(0.12, 0.055, 0.028) * corona * 0.30;
-      dusk = mix(dusk, vec3(0.10, 0.094, 0.16), cloudMask * 0.20);
+      twilight += vec3(0.34, 0.078, 0.018) * ember;
+      twilight += vec3(0.12, 0.055, 0.028) * corona * 0.30;
+      twilight = mix(twilight, vec3(0.10, 0.094, 0.16), cloudMask * 0.20);
       vec3 moon = normalize(vec3(0.35, 0.72, -0.49));
       vec3 moonCover = normalize(moon + vec3(0.012, 0.002, 0.009));
       float moonDisc = smoothstep(0.99958, 0.99983, dot(ray, moon));
       float moonCut = smoothstep(0.99957, 0.99982, dot(ray, moonCover));
       float moonHalo = exp(-(1.0 - max(dot(ray, moon), 0.0)) * 600.0);
-      dusk += vec3(0.72, 0.82, 1.0) * (moonDisc * (1.0 - moonCut) * 1.6 + moonHalo * 0.013);
-      return mix(golden, dusk, clamp(mood, 0.0, 1.0));
+      twilight += vec3(0.72, 0.82, 1.0) * (moonDisc * (1.0 - moonCut) * 1.6 + moonHalo * 0.013);
+      vec3 sky = mix(golden, twilight, dusk);
+      if (aurora > 0.0) {
+        vec3 night = mix(vec3(0.003, 0.005, 0.022), vec3(0.014, 0.024, 0.065), horizon);
+        // Three smooth curtain layers; no ray marching or extra texture fetches.
+        float azimuth = atan(ray.z, ray.x + 0.00001);
+        vec3 phase = azimuth * vec3(2.0, 3.0, 5.0) + time * vec3(0.045, -0.033, 0.025);
+        vec3 baseHeight = vec3(0.055, 0.13, 0.22) + sin(phase) * vec3(0.045, 0.055, 0.045);
+        vec3 height = vec3(elevation) - baseHeight;
+        vec3 curtains = smoothstep(vec3(-0.025), vec3(0.045), height)
+                      * exp(-max(height, vec3(0.0)) * vec3(7.0, 6.0, 5.0));
+        vec3 folds = 0.55 + 0.45 * sin(phase * vec3(13.0, 11.0, 9.0) + sin(phase * 2.0));
+        curtains *= folds * folds;
+        float altitude = smoothstep(0.01, 0.06, ray.y) * (1.0 - smoothstep(0.68, 1.0, elevation));
+        vec3 green = vec3(0.203922, 0.960784, 0.658824);
+        vec3 cyan = vec3(0.133333, 0.827451, 0.933333);
+        vec3 violet = vec3(0.658824, 0.333333, 0.968627);
+        night += (green * curtains.x + cyan * curtains.y + violet * curtains.z) * altitude * 0.90;
+        night += horizon * vec3(0.04, 0.14, 0.12);
+        // Direction-based grid fixes star positions while brightness gently twinkles.
+        vec2 starUV = ray.xz / (1.0 + abs(ray.y)) * 210.0;
+        vec2 cell = floor(starUV);
+        float seed = hash21(cell);
+        vec2 center = vec2(hash21(cell + 17.1), hash21(cell + 53.7)) * 0.6 + 0.2;
+        float star = 1.0 - smoothstep(0.025, 0.11, length(fract(starUV) - center));
+        float twinkle = 0.75 + 0.25 * sin(time * (0.6 + seed) + seed * 61.0);
+        night += vec3(0.72, 0.85, 1.0) * star * step(0.88, seed) * twinkle
+               * smoothstep(0.02, 0.20, ray.y) * 1.8;
+        sky = mix(sky, night, aurora);
+      }
+      return sky;
     }
 
     vec3 acesFilmic(vec3 x) {
@@ -135,9 +166,10 @@ function lakePainter(gl, canvas, scene) {
     }
 
     vec4 finishColor(vec3 hdr, float mirrorPass) {
+      float dusk = clamp(mood, 0.0, 1.0);
       if (mirrorPass > 0.5) return encodeReflection(hdr);
       vec2 ndc = gl_FragCoord.xy / viewport * 2.0 - 1.0;
-      vec3 col = acesFilmic(max(hdr, vec3(0.0)) * mix(1.0, 1.12, mood));
+      vec3 col = acesFilmic(max(hdr, vec3(0.0)) * mix(1.0, 1.12, dusk));
       col *= 1.0 - 0.14 * dot(ndc, ndc);
       return vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
     }
@@ -248,11 +280,12 @@ function lakePainter(gl, canvas, scene) {
     }
 
     float headlightBeam(vec2 q, float offset) {
+      float aurora = clamp(mood - 1.0, 0.0, 1.0);
       float reach = q.y - 1.45;
       float width = 0.22 + max(reach, 0.0) * 0.19;
       float lateral = (q.x - offset) / width;
       return exp(-lateral * lateral * 2.1) * smoothstep(0.0, 0.5, reach)
-           * (1.0 - smoothstep(5.0, 10.0, reach)) / (1.0 + max(reach, 0.0) * 0.23);
+           * (1.0 - smoothstep(5.0 + aurora * 3.0, 10.0 + aurora * 8.0, reach)) / (1.0 + max(reach, 0.0) * 0.23);
     }
 
     float clearcoatGGX(vec3 N, vec3 V, vec3 L) {
@@ -273,6 +306,8 @@ function lakePainter(gl, canvas, scene) {
     }
 
     vec3 waterColor(vec3 V, vec3 sun, vec3 sunColor) {
+      float dusk = clamp(mood, 0.0, 1.0);
+      float aurora = clamp(mood - 1.0, 0.0, 1.0);
       float t = time;
       float rippleAtten = 1.0 - smoothstep(12.0, 58.0, dist);
       float waveA = sin(wp.x * 0.62 + wp.z * 0.36 + t * 0.82);
@@ -293,23 +328,27 @@ function lakePainter(gl, canvas, scene) {
       float coast = length(wp.xz / vec2(39.0, 26.0))
                   / (1.0 + 0.052 * sin(angle * 3.0 + 0.35) + 0.039 * cos(angle * 5.0 - 0.65));
       float shallow = smoothstep(0.62, 1.0, coast);
-      vec3 deep = mix(vec3(0.018, 0.145, 0.19), vec3(0.012, 0.040, 0.085), mood);
-      vec3 coastal = mix(vec3(0.035, 0.40, 0.34), vec3(0.021, 0.14, 0.18), mood);
+      vec3 deep = mix(vec3(0.018, 0.145, 0.19), vec3(0.012, 0.040, 0.085), dusk);
+      vec3 coastal = mix(vec3(0.035, 0.40, 0.34), vec3(0.021, 0.14, 0.18), dusk);
+      deep = mix(deep, vec3(0.002, 0.008, 0.022), aurora);
+      coastal = mix(coastal, vec3(0.006, 0.025, 0.042), aurora);
       vec3 water = mix(deep, coastal, shallow * 0.78);
       water *= 0.96 + 0.04 * waveA * waveB;
-      water = mix(water, reflected, clamp(0.26 + fresnel * 0.68, 0.0, 0.96));
+      water = mix(water, reflected, clamp(0.26 + aurora * 0.20 + fresnel * 0.68, 0.0, 0.96));
       float glints = pow(max(dot(R, sun), 0.0), 72.0);
       glints *= 0.72 + 0.28 * noiseAt(wp.xz * 3.5 + vec2(t * 0.28)) * rippleAtten;
-      water += sunColor * glints * mix(1.35, 0.18, mood);
+      water += sunColor * glints * mix(1.35, 0.18, dusk) * (1.0 - aurora * 0.85);
       float foamDistance = abs(coast - 0.992 + 0.004 * sin(angle * 13.0 + t * 0.85));
       float foam = (1.0 - smoothstep(0.002, 0.015, foamDistance))
                  * smoothstep(0.22, 0.68, noiseAt(wp.xz * 2.4 + vec2(t * 0.12)));
-      water = mix(water, mix(vec3(0.67, 0.79, 0.65), vec3(0.18, 0.27, 0.35), mood), foam * 0.50);
+      water = mix(water, mix(vec3(0.67, 0.79, 0.65), vec3(0.18, 0.27, 0.35), dusk) * (1.0 - aurora * 0.65), foam * 0.50);
       return water;
     }
 
     void main() {
       float kind = floor(surface + 0.5);
+      float dusk = clamp(mood, 0.0, 1.0);
+      float aurora = clamp(mood - 1.0, 0.0, 1.0);
       if (mirrored > 0.5 && (kind == 1.0 || wp.y < 0.20)) discard;
       if (kind == 10.0 && mirrored < 0.5) {
         vec3 target = vec3(driver.x, driver.w + 0.85, driver.y);
@@ -327,7 +366,8 @@ function lakePainter(gl, canvas, scene) {
       vec3 viewEye = vec3(eye.x, mix(eye.y, 0.19 - eye.y, mirrored), eye.z);
       vec3 V = normalize(viewEye - wp);
       vec3 sun = normalize(vec3(-0.861, 0.328, -0.389));
-      vec3 sunColor = mix(vec3(1.65, 1.10, 0.60), vec3(0.40, 0.19, 0.15), mood);
+      vec3 sunColor = mix(vec3(1.65, 1.10, 0.60), vec3(0.40, 0.19, 0.15), dusk);
+      sunColor = mix(sunColor, vec3(0.035, 0.06, 0.12), aurora);
       vec3 base = pow(clamp(rgb, 0.0, 1.0), vec3(2.2));
       float terrain = 0.0;
       if (kind == 2.0 || kind == 3.0) {
@@ -336,13 +376,15 @@ function lakePainter(gl, canvas, scene) {
         base *= 0.88 + terrain * 0.24;
         if (kind == 3.0) {
           float tips = smoothstep(0.58, 0.86, noiseAt(wp.xz * 29.0));
-          base += vec3(0.035, 0.022, 0.005) * tips * max(N.y, 0.0) * (1.0 - mood * 0.65);
+          base += vec3(0.035, 0.022, 0.005) * tips * max(N.y, 0.0) * (1.0 - dusk * 0.65) * (1.0 - aurora * 0.8);
         }
       }
 
       float hemisphere = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-      vec3 ambientSky = mix(vec3(0.67, 0.74, 0.78), vec3(0.20, 0.29, 0.51), mood);
-      vec3 ambientGround = mix(vec3(0.30, 0.22, 0.13), vec3(0.075, 0.075, 0.12), mood);
+      vec3 ambientSky = mix(vec3(0.67, 0.74, 0.78), vec3(0.20, 0.29, 0.51), dusk);
+      vec3 ambientGround = mix(vec3(0.30, 0.22, 0.13), vec3(0.075, 0.075, 0.12), dusk);
+      ambientSky = mix(ambientSky, vec3(0.055, 0.095, 0.19), aurora);
+      ambientGround = mix(ambientGround, vec3(0.012, 0.018, 0.04), aurora);
       vec3 ambient = mix(ambientGround, ambientSky, hemisphere);
       float visibility = softShadow(N, sun);
       float ndl = max(dot(N, sun), 0.0);
@@ -368,7 +410,7 @@ function lakePainter(gl, canvas, scene) {
         col += sunColor * (broad + coat) * ndl * visibility;
         col += reflectedSky * (0.035 + fresnel * 0.42);
         float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.3 + 0.7 * max(dot(N, sun), 0.0));
-        col += mix(vec3(0.27, 0.14, 0.045), vec3(0.07, 0.12, 0.22), mood) * rim;
+        col += mix(vec3(0.27, 0.14, 0.045), vec3(0.07, 0.12, 0.22), dusk) * rim;
       } else if (kind == 5.0) {
         vec3 R = reflect(-V, N);
         float fresnel = 0.10 + 0.70 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
@@ -376,16 +418,16 @@ function lakePainter(gl, canvas, scene) {
         col += sunColor * pow(max(dot(R, sun), 0.0), 180.0) * visibility * 1.4;
       } else if (kind == 7.0) {
         vec3 light = vec3(1.0, 0.60 + rgb.g * 0.13, 0.24);
-        col = mix(col, light * mix(0.75, 2.4, mood), mix(0.68, 0.96, mood));
+        col = mix(col, light * mix(0.75, 2.4, dusk) * (1.0 + aurora * 0.45), mix(0.68, 0.96, dusk));
         col += light * (0.08 + boost * 0.06);
       } else if (kind == 8.0) {
         vec3 ember = mix(vec3(0.82, 0.075, 0.022), vec3(1.0, 0.025, 0.008), braking);
-        col = mix(col, ember, 0.76) + ember * (0.22 + mood * 0.34 + braking * 1.5);
+        col = mix(col, ember, 0.76) + ember * (0.22 + dusk * 0.34 + aurora * 0.65 + braking * 1.5);
         col += vec3(0.16, 0.045, 0.004) * boost;
       } else if (kind == 9.0) {
         vec3 daytime = mix(col, skyColor(reflect(-V, N), mood) * vec3(0.68, 0.86, 1.0), 0.32);
         vec3 cozy = vec3(1.55, 0.67, 0.17) * (0.94 + noiseAt(wp.xz * 0.16) * 0.12);
-        col = mix(daytime + vec3(0.025, 0.018, 0.009), cozy, mood);
+        col = mix(daytime + vec3(0.025, 0.018, 0.009), cozy, dusk) + cozy * aurora * 0.50;
       } else if (kind == 1.0) {
         col = waterColor(V, sun, sunColor);
       }
@@ -397,8 +439,8 @@ function lakePainter(gl, canvas, scene) {
         vec2 q = carSpace(wp.xz - driver.xy);
         float beams = headlightBeam(q, -0.59) + headlightBeam(q, 0.59);
         vec3 bounce = base * 0.55 + vec3(0.15);
-        col += bounce * vec3(1.0, 0.52, 0.15) * pools * mix(0.08, 1.15, mood);
-        col += bounce * vec3(1.0, 0.77, 0.41) * beams * mix(0.035, 1.35, mood)
+        col += bounce * vec3(1.0, 0.52, 0.15) * pools * mix(0.08, 1.15, dusk) * (1.0 + aurora * 0.70);
+        col += bounce * vec3(1.0, 0.77, 0.41) * beams * mix(0.035, 1.35, dusk) * (1.0 + aurora * 0.85)
              * (1.0 + boost * 0.08) * max(N.y, 0.0);
       }
 
@@ -417,7 +459,7 @@ function lakePainter(gl, canvas, scene) {
       }
 
       vec3 ray = normalize(wp - viewEye);
-      float haze = 1.0 - exp(-max(dist - 10.0, 0.0) * mix(0.0065, 0.0105, mood));
+      float haze = 1.0 - exp(-max(dist - 10.0, 0.0) * mix(0.0065, 0.0105, dusk));
       col = mix(col, skyColor(ray, mood), clamp(haze, 0.0, 0.86));
       gl_FragColor = finishColor(col, mirrored);
     }
@@ -688,7 +730,7 @@ function lakePainter(gl, canvas, scene) {
       const boost = extras.boost ?? 0;
       const braking = extras.braking ?? 0;
       const activeBeacon = extras.activeBeacon || [0, 0, 0, 0];
-      const blend = Math.max(0, Math.min(1, mood));
+      const blend = Math.max(0, Math.min(2, mood));
       car = car || { x: 0, z: 0, h: 0, y: 0 };
       const driver = [car.x ?? 0, car.z ?? 0, car.h ?? 0, car.y ?? 0];
       const lamps = (typeof stops3 !== "undefined" ? stops3 : []).map(s => [
